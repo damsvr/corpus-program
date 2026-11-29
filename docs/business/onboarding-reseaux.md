@@ -25,7 +25,9 @@ Chaque inscrit garde sa **provenance** (Instagram, TikTok…). Tu la vois dans `
 - Bio Instagram : `https://<ton-site>/?src=ig`
 - Bio TikTok : `https://<ton-site>/?src=tt`
 - Stories et DM : `https://<ton-site>/?src=ig-story` / `?src=ig-dm` pour savoir ce qui convertit
-- Box, salles, TyRun : `?src=box-<nom>`, `?src=tyrun`
+- Box, salles, TyRun : la landing est **réservée aux visiteurs d'Instagram et TikTok**. Pour les autres canaux, donne directement l'inscription : `https://<ton-site>/signup?src=box-<nom>` ou `?src=tyrun`
+
+> Landing réservée : sans `?src=ig` / `?src=tt` (ou variantes `ig-story`, `tt-dm`…) ni navigateur intégré d'Instagram/TikTok, l'adresse `/` mène à la page de connexion. Un visiteur reconnu garde l'accès à la landing 30 jours. **Mets toujours `?src=ig` ou `?src=tt` dans tes liens.**
 
 `<ton-site>` est l'adresse Render pour l'instant. Un nom de domaine (environ 10 à 15 €/an) fait plus pro : branche-le dans Render (Settings → Custom Domains) et mets à jour `APP_URL`.
 

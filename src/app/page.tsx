@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { SOCIAL_COOKIE } from "@/lib/landing-gate";
 import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -77,7 +79,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   if (session?.user) redirect("/aujourdhui");
 
   const params = await searchParams;
-  const source = (params.src ?? params.utm_source)?.slice(0, 40);
+  // Visiteur venu d'Instagram/TikTok sans ?src= (navigateur intégré) : source mémorisée par le middleware.
+  const source = (params.src ?? params.utm_source ?? (await cookies()).get(SOCIAL_COOKIE)?.value)?.slice(0, 40);
   const withSrc = (href: string) => (source ? `${href}${href.includes("?") ? "&" : "?"}src=${encodeURIComponent(source)}` : href);
 
   const free = isFreePeriod();
