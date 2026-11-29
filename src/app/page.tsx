@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { SOCIAL_COOKIE } from "@/lib/landing-gate";
 import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -20,12 +22,12 @@ import { LandingQuiz } from "@/components/landing-quiz";
 import logo from "@/assets/brand/ds-coaching.jpg";
 
 export const metadata: Metadata = {
-  title: "Corpus Program — CrossFit, Hyrox et Functional pour parents de 35 ans et plus",
+  title: "Corpus Program — CrossFit, Hyrox et Functional pour les 40 ans et plus",
   description:
-    "La programmation de DS Coaching pour les parents qui s'entraînent avec le temps qu'ils ont. CrossFit, Hybrid (Hyrox, TyRun) ou Functional. On ne fait pas ce qu'on veut, on fait ce qu'on peut.",
+    "Passé 40 ans, on ne s'entraîne pas moins : on s'entraîne mieux. La programmation DS Coaching pour les parents et les 40 ans et plus : performer en CrossFit, préparer ton Hyrox en Hybrid ou rester en forme avec Functional.",
   openGraph: {
-    title: "Corpus Program — on fait ce qu'on peut, et on progresse quand même",
-    description: "CrossFit, Hyrox et Functional pour parents de 35 ans et plus. Accès libre pour tester.",
+    title: "Passé 40 ans, on ne s'entraîne pas moins. On s'entraîne mieux.",
+    description: "CrossFit, Hyrox et Functional pour les parents et les 40 ans et plus. Accès libre pour tester.",
     type: "website",
     locale: "fr_BE",
   },
@@ -77,7 +79,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   if (session?.user) redirect("/aujourdhui");
 
   const params = await searchParams;
-  const source = (params.src ?? params.utm_source)?.slice(0, 40);
+  // Visiteur venu d'Instagram/TikTok sans ?src= (navigateur intégré) : source mémorisée par le middleware.
+  const source = (params.src ?? params.utm_source ?? (await cookies()).get(SOCIAL_COOKIE)?.value)?.slice(0, 40);
   const withSrc = (href: string) => (source ? `${href}${href.includes("?") ? "&" : "?"}src=${encodeURIComponent(source)}` : href);
 
   const free = isFreePeriod();
@@ -107,13 +110,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       <main>
         {/* Hero */}
         <section className="mx-auto max-w-5xl px-5 pb-16 pt-8 sm:pt-16">
-          <p className="eyebrow !text-brand">DS Coaching · Parents de 35 ans et plus</p>
+          <p className="eyebrow !text-brand">DS Coaching · Parents · 40 ans et plus</p>
           <h1 className="mt-4 max-w-3xl text-4xl font-extrabold uppercase leading-[1.05] sm:text-6xl">
-            On ne fait pas ce qu&apos;on veut. <span className="grad-text">On fait ce qu&apos;on peut.</span>
+            Passé 40 ans, on ne s&apos;entraîne pas moins. <span className="grad-text">On s&apos;entraîne mieux.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-muted">
-            Et on progresse quand même. La programmation CrossFit, Hyrox et Functional pensée pour une vie de parent : le
-            boulot, les enfants, la garde, et ton entraînement au milieu.
+            Être parent ou avoir passé 40 ans ne t&apos;a pas fait oublier comment t&apos;entraîner. Il te faut juste un
+            programme qui tient compte de ton corps et de ta vie : performer en CrossFit, préparer ton Hyrox en Hybrid, ou
+            rester en forme avec Functional.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a href="#quiz" className={primary}>
