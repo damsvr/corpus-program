@@ -1,7 +1,8 @@
 # Accueillir les nouveaux venus d'Instagram et TikTok
 
-**Cible** : des parents de 35 ans et plus qui veulent progresser en CrossFit, préparer un Hyrox ou un TyRun, ou simplement tenir la forme.
-**Message** : on ne fait pas ce qu'on veut, on fait ce qu'on peut, et on progresse quand même.
+**Cible** : des parents et des 40 ans et plus qui veulent performer en CrossFit, préparer un Hyrox ou un TyRun (Hybrid), ou être en forme (Functional).
+**Accroche** : passé 40 ans, on ne s'entraîne pas moins. On s'entraîne mieux.
+**Message de fond** : être parent ou avoir passé 40 ans ne t'a pas fait oublier comment t'entraîner. Il faut juste un programme qui tient compte de ton corps et de ta vie (on fait ce qu'on peut, et on progresse quand même).
 **Ton** : toi, Damien, papa et athlète, qui vit la même chose qu'eux. Jamais « no excuses ».
 
 ## Le parcours en un coup d'œil
@@ -29,13 +30,13 @@ Chaque inscrit garde sa **provenance** (Instagram, TikTok…). Tu la vois dans `
 `<ton-site>` est l'adresse Render pour l'instant. Un nom de domaine (environ 10 à 15 €/an) fait plus pro : branche-le dans Render (Settings → Custom Domains) et mets à jour `APP_URL`.
 
 ### Bio Instagram et TikTok (150 caractères)
-> Papa · coach · athlète 35+ 🏋️
+> Papa · coach · athlète 40+ 🏋️
 > CrossFit · Hyrox · Functional pour parents pressés
-> On fait ce qu'on peut. Et on progresse.
+> 40+ : on ne s'entraîne pas moins, on s'entraîne mieux.
 > 👇 Ton profil en 3 questions
 
 ### Stories à la une (5 bulles)
-1. **COMMENCER** : 3 stories : « Tu as 35 ans et plus, des enfants, peu de temps ? → quiz → lien ».
+1. **COMMENCER** : 3 stories : « Parent, 40 ans et plus, peu de temps ? → quiz → lien ».
 2. **PROFILS** : une story par profil (CrossFit, Hybrid, Functional), avec pour qui c'est fait.
 3. **L'APP** : enregistrement d'écran : séance du jour, chrono, version courte, feedback vocal.
 4. **RÉSULTATS** : retours d'athlètes, cartes de partage, PR battus (avec leur accord).
@@ -112,7 +113,8 @@ Un lien `https://<ton-site>/signup?profil=hybrid&src=ig-dm` arrive directement s
 - « J'ai sauté 2 séances cette semaine. Voilà pourquoi ce n'est pas grave. »
 - « Hyrox à 38 ans avec un enfant : ma semaine réelle. »
 - « La version courte de ma séance, quand le petit se réveille plus tôt. »
-- « Ton corps à 35 ans n'est pas celui de tes 25 ans. Entraîne-le en conséquence. »
+- « Passé 40 ans, on ne s'entraîne pas moins. On s'entraîne mieux. »
+- « Ton corps à 40 ans n'est pas celui de tes 25 ans. Entraîne-le en conséquence. »
 - « On ne fait pas ce qu'on veut. On fait ce qu'on peut. »
 
 ### Ton rythme selon ta semaine

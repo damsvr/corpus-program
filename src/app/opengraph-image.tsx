@@ -3,7 +3,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 
 // Aperçu du lien de la landing (Instagram, TikTok, WhatsApp, Messenger…), charte DS Coaching.
-export const alt = "Corpus Program · DS Coaching : on ne fait pas ce qu'on veut, on fait ce qu'on peut";
+export const alt = "Corpus Program · DS Coaching : passé 40 ans, on ne s'entraîne pas moins, on s'entraîne mieux";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -41,7 +41,7 @@ export default async function OpengraphImage() {
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.05 }}>On ne fait pas ce qu&apos;on veut.</div>
+          <div style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.05 }}>Passé 40 ans, on ne s&apos;entraîne pas moins.</div>
           <div
             style={{
               fontSize: 66,
@@ -52,11 +52,11 @@ export default async function OpengraphImage() {
               color: "transparent",
             }}
           >
-            On fait ce qu&apos;on peut.
+            On s&apos;entraîne mieux.
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 28, fontWeight: 500 }}>
-          <span style={{ color: "#c9c5bf" }}>CrossFit · Hyrox · Functional — pour parents de 35 ans et plus</span>
+          <span style={{ color: "#c9c5bf" }}>CrossFit · Hyrox · Functional — parents et 40 ans et plus</span>
           <div style={{ display: "flex", height: 8, width: 120, borderRadius: 4, backgroundImage: grad }} />
         </div>
       </div>
