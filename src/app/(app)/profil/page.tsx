@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/session";
 import { JOURS, PROFILE_KEYS, PROFILE_META } from "@/lib/profiles";
 import { getCycleStarts, getPublicationStatus } from "@/lib/program";
 import { formatRange, weekStart } from "@/lib/week-label";
+import { signupWebhookConfigured } from "@/lib/signup-notify";
 import { SaveForm } from "@/components/save-form";
 import { TimeInput } from "@/components/time-input";
 import { FrequencyPicker } from "@/components/frequency-picker";
@@ -14,7 +15,7 @@ import { InstagramContact } from "@/components/instagram-contact";
 import { getAccess, isCycleOver, isLinkOpen } from "@/lib/access";
 import { getBillingStats } from "@/lib/billing-stats";
 import { appAccess } from "@/lib/billing";
-import { logout, saveAccessLink, saveAthlete, saveCycleStart, saveFrequency, saveMarketing, savePrs, saveReminder, setProfile } from "./actions";
+import { logout, saveAccessLink, saveAthlete, saveCycleStart, saveFrequency, saveMarketing, savePrs, saveReminder, setProfile, testSignupSheet } from "./actions";
 
 export const metadata = { title: "Profil — Corpus Program" };
 
@@ -67,6 +68,17 @@ export default async function ProfilPage() {
     ? (await db.week.findMany({ where: { program: { userId: user.id } }, select: { blocNumero: true }, distinct: ["blocNumero"] })).map((w) => w.blocNumero)
     : [];
   const cycles = [...new Set([...cycleNumbers, ...cycleStarts.keys(), Math.max(0, ...cycleNumbers, ...cycleStarts.keys()) + 1])].sort((a, b) => b - a);
+  const [signupCount, recentSignups] = isCoach
+    ? await Promise.all([
+        db.user.count({ where: { role: "ATHLETE" } }),
+        db.user.findMany({
+          where: { role: "ATHLETE" },
+          orderBy: { createdAt: "desc" },
+          take: 8,
+          select: { id: true, name: true, email: true, createdAt: true, accessLink: { select: { label: true } } },
+        }),
+      ])
+    : [0, []];
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const shownProfiles = access.link ? [access.link.profile] : PROFILE_KEYS;
@@ -263,6 +275,50 @@ export default async function ProfilPage() {
           </SaveForm>
         </div>
       </section>
+
+      {isCoach && (
+        <section className="space-y-4">
+          <p className="eyebrow">Inscriptions</p>
+          <div className="space-y-4 rounded-3xl border border-line bg-card p-5">
+            <p className="text-sm">
+              <span className="text-2xl font-extrabold">{signupCount}</span>{" "}
+              <span className="text-muted">athlète{signupCount > 1 ? "s" : ""} inscrit{signupCount > 1 ? "s" : ""}</span>
+            </p>
+            <p className={`rounded-xl px-3 py-2 text-xs ${signupWebhookConfigured() ? "bg-brand/10 text-brand" : "bg-accent/10 text-accent"}`}>
+              {signupWebhookConfigured()
+                ? "Google Sheet branchée : chaque inscription y est ajoutée et tu reçois un e-mail."
+                : "Google Sheet pas encore branchée (variable SIGNUP_WEBHOOK_URL) : voir docs/inscriptions-google-sheet.md."}
+            </p>
+            {recentSignups.length > 0 && (
+              <ul className="divide-y divide-line/70 text-sm">
+                {recentSignups.map((u) => (
+                  <li key={u.id} className="flex items-baseline justify-between gap-3 py-2">
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{u.name || "—"}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {u.email}
+                        {u.accessLink ? ` · ${u.accessLink.label}` : ""}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted">{dateFr(u.createdAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a
+              href="/api/inscrits"
+              className="block rounded-full border border-line px-5 py-3 text-center text-xs font-bold uppercase tracking-[0.14em]"
+            >
+              Exporter tous les inscrits (CSV)
+            </a>
+            {signupWebhookConfigured() && (
+              <SaveForm action={testSignupSheet} label="Envoyer une ligne de test">
+                <p className="text-xs text-muted">Ajoute une ligne « TEST » à la feuille et t&apos;envoie l&apos;e-mail, pour vérifier.</p>
+              </SaveForm>
+            )}
+          </div>
+        </section>
+      )}
 
       {isCoach && (
         <section className="space-y-4">

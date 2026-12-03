@@ -8,6 +8,7 @@ import { PROFILE_KEYS } from "@/lib/profiles";
 import { requireCoach, requireUser } from "@/lib/session";
 import { endOfDay, newAccessCode } from "@/lib/access";
 import { parseMonday } from "@/lib/week-label";
+import { sendSignup, signupRow } from "@/lib/signup-notify";
 import { normalizeSessionsPerWeek } from "@/lib/session-plan";
 import type { SaveState } from "@/components/save-form";
 
@@ -124,6 +125,24 @@ export async function saveCycleStart(_p: SaveState, fd: FormData): Promise<SaveS
   }
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/** Envoie une ligne de test à la Google Sheet des inscriptions (vérifie le branchement). */
+export async function testSignupSheet(_p: SaveState): Promise<SaveState> {
+  const user = await requireCoach();
+  const r = await sendSignup(
+    signupRow({
+      createdAt: new Date(),
+      name: "TEST — à supprimer",
+      email: user.email,
+      role: "ATHLETE",
+      profileLabel: null,
+      accessLabel: null,
+      marketingOptIn: false,
+    }),
+    { test: true },
+  );
+  return r.ok ? { ok: true } : { error: r.error };
 }
 
 const accessLinkSchema = z
