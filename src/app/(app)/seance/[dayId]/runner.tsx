@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { finishSession } from "../actions";
 import { classifyBloc, isPerSide, parseHoldSeconds, parseNotation, parseRestSeconds } from "@/lib/format";
@@ -10,6 +9,8 @@ import { planBloc } from "@/lib/bloc-plan";
 import { formatClock } from "@/lib/wod-format";
 import { BlocRun } from "./bloc-run";
 import { FeedbackBox, type Feedback } from "./feedback-box";
+import { SessionDone } from "./session-done";
+import type { SessionRecord } from "@/lib/progress";
 import { BlocHeader } from "@/components/bloc-header";
 import { ExerciseCard, ExerciseGroup } from "@/components/exercise-card";
 import { exerciseParts, movementGroups } from "@/lib/bloc-view";
@@ -112,7 +113,6 @@ export function SessionRunner({
   module: "CHARGE" | "VOLUME" | "MOTEUR" | null;
   blocs: RunnerBloc[];
 }) {
-  const router = useRouter();
   const startedAt = useMemo(() => Date.now(), []);
   const [now, setNow] = useState(startedAt);
   const [pending, start] = useTransition();
@@ -144,6 +144,9 @@ export function SessionRunner({
   const [feedback, setFeedback] = useState<Feedback>({ text: "", audio: null });
   // Séance déjà enregistrée : un nouvel appui ne la recrée pas, il renvoie seulement le message vocal.
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [records, setRecords] = useState<SessionRecord[]>([]);
+  // Séance enregistrée (et message vocal envoyé ou abandonné) : écran de fin.
+  const [finished, setFinished] = useState<{ minutes: number } | null>(null);
 
   useWakeLock();
   const hydrated = useHydrated();
@@ -272,13 +275,22 @@ export function SessionRunner({
         }
         id = res.sessionId;
         setSavedId(id);
+        setRecords(res.records ?? []);
       }
       if (feedback.audio && !(await uploadVoice(id, feedback.audio))) {
         setError("Séance enregistrée, mais le message vocal n'a pas pu être envoyé. Réessaie ou continue sans.");
         return;
       }
-      router.push("/historique");
+      showDone();
     });
+
+  const showDone = () => {
+    setFinished({ minutes: Math.max(1, Math.round((Date.now() - startedAt) / 60000)) });
+  };
+
+  if (finished && savedId) {
+    return <SessionDone sessionId={savedId} minutes={finished.minutes} sets={doneCount} records={records} />;
+  }
 
   const input =
     "w-16 rounded-lg border border-line bg-bg/60 px-2 py-2 text-center text-sm outline-none focus:border-brand";
@@ -429,7 +441,7 @@ export function SessionRunner({
         {pending ? "Enregistrement…" : savedId ? "Renvoyer le message vocal" : "Terminer la séance"}
       </button>
       {savedId && (
-        <button type="button" onClick={() => router.push("/historique")} className="block w-full text-center text-[0.7rem] uppercase tracking-[0.12em] text-muted underline-offset-4 hover:underline">
+        <button type="button" onClick={showDone} className="block w-full text-center text-[0.7rem] uppercase tracking-[0.12em] text-muted underline-offset-4 hover:underline">
           Continuer sans le message vocal
         </button>
       )}

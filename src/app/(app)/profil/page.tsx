@@ -522,6 +522,11 @@ export default async function ProfilPage() {
           </Link>
         )}
         {user.role === "COACH" && (
+          <Link href="/athletes" className="block rounded-3xl border border-line bg-card px-6 py-4 text-sm font-bold uppercase tracking-[0.14em]">
+            Progression des athlètes →
+          </Link>
+        )}
+        {user.role === "COACH" && (
           <Link href="/retours" className="block rounded-3xl border border-line bg-card px-6 py-4 text-sm font-bold uppercase tracking-[0.14em]">
             Feedback des athlètes →
           </Link>
