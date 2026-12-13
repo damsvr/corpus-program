@@ -24,7 +24,7 @@ export default async function PartagerPage({ params }: { params: Promise<{ id: s
         </h1>
         <p className="mt-1 text-sm text-muted">{data.date}</p>
       </div>
-      <SharePanel sessionId={id} />
+      <SharePanel data={data} />
     </div>
   );
 }

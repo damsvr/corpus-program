@@ -1,41 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { cardQuery, cleanComment, COMMENT_MAX, parseCardOptions, parseRating, RATING_SCALE, SHARE_TARGETS } from "@/lib/share-card";
+import { cleanComment, COMMENT_MAX, RATING_SCALE, SHARE_TARGETS } from "@/lib/share-card";
+import { fitSize, wrapLines } from "@/lib/share-render";
 
-describe("options de la carte de partage", () => {
-  it("valeurs par défaut : fond Corpus, story, tout affiché", () => {
-    expect(parseCardOptions(new URLSearchParams())).toEqual({
-      layout: "fond",
-      format: "story",
-      comment: "",
-      showDuration: true,
-      showCalories: true,
-      showPerformance: true,
-      intensity: 0,
-      satisfaction: 0,
-    });
-  });
-
-  it("aller-retour cardQuery -> parseCardOptions", () => {
-    const o = {
-      layout: "photo" as const,
-      format: "post" as const,
-      comment: "Nouveau PR au squat 💪",
-      showDuration: true,
-      showCalories: false,
-      showPerformance: false,
-      intensity: 4,
-      satisfaction: 5,
-    };
-    expect(parseCardOptions(new URLSearchParams(cardQuery(o)))).toEqual(o);
-  });
-
-  it("valeurs inconnues ramenées aux défauts", () => {
-    const o = parseCardOptions(new URLSearchParams("style=autre&format=carre&hide=xyz"));
-    expect(o.layout).toBe("fond");
-    expect(o.format).toBe("story");
-    expect(o.showDuration && o.showCalories && o.showPerformance).toBe(true);
-  });
-
+describe("carte de partage", () => {
   it("commentaire : espaces normalisés et coupé sans casser un emoji", () => {
     expect(cleanComment("  Grosse   séance\n\nmerci coach  ")).toBe("Grosse séance merci coach");
     const long = "💪".repeat(COMMENT_MAX + 10);
@@ -43,18 +10,20 @@ describe("options de la carte de partage", () => {
     expect(Array.from(out)).toHaveLength(COMMENT_MAX);
     expect(out).toBe("💪".repeat(COMMENT_MAX));
   });
+
+  it("retour à la ligne, y compris pour un mot plus large que la carte", () => {
+    const measure = (t: string) => Array.from(t).length;
+    expect(wrapLines("grosse séance merci coach", 13, measure)).toEqual(["grosse séance", "merci coach"]);
+    expect(wrapLines("ok abcdefghij", 4, measure)).toEqual(["ok", "abcd", "efgh", "ij"]);
+  });
+
+  it("un titre trop large est réduit (« HALTÉROPHILIE » dépassait)", () => {
+    expect(fitSize(170, 900, 912)).toBe(170);
+    expect(fitSize(170, 1200, 900)).toBe(127);
+  });
 });
 
 describe("jauges intensité / satisfaction", () => {
-  it("seuls les entiers 1 à 5 sont gardés", () => {
-    expect(["1", "5", "3"].map(parseRating)).toEqual([1, 5, 3]);
-    expect(["0", "6", "2.5", "abc", "", null].map(parseRating)).toEqual([0, 0, 0, 0, 0, 0]);
-  });
-  it("non renseignée -> absente de l'URL", () => {
-    const q = cardQuery({ ...parseCardOptions(new URLSearchParams()), intensity: 0, satisfaction: 2 });
-    expect(q).not.toContain("int=");
-    expect(q).toContain("sat=2");
-  });
   it("5 libellés par jauge, extrêmes conformes", () => {
     expect(RATING_SCALE.intensity.levels[0]).toBe("Facile");
     expect(RATING_SCALE.intensity.levels[4]).toBe("Très intense");
