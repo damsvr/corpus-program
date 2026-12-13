@@ -6,7 +6,7 @@ import { classifyBloc, isPerSide, parseHoldSeconds, parseNotation, parseRestSeco
 import { restGroups } from "@/lib/rest-plan";
 import { shortExerciceName } from "@/lib/share";
 import { planBloc } from "@/lib/bloc-plan";
-import { formatClock } from "@/lib/wod-format";
+import { formatClock, headerMinutes, parseWodFormat } from "@/lib/wod-format";
 import { BlocRun } from "./bloc-run";
 import { FeedbackBox, type Feedback } from "./feedback-box";
 import { SessionDone } from "./session-done";
@@ -17,6 +17,7 @@ import { exerciseParts, movementGroups } from "@/lib/bloc-view";
 import { ExerciseParts } from "@/components/exercise-parts";
 import { WodClock } from "./wod-clock";
 import {
+  BlocChrono,
   HoldTimerList,
   REST_GRACE_MS,
   RestTimer,
@@ -127,8 +128,8 @@ export function SessionRunner({
         .filter((b) => classifyBloc(b.nom, b.isWod) === "travail")
         .flatMap((b) => {
           const plan = planBloc(b.formatEntete, b.exercices);
-          return b.exercices.map((e) => {
-            const rounds = plan.kind === "sequence" ? e.sets : plan.total;
+          return b.exercices.map((e, i) => {
+            const rounds = plan.kind === "interval" ? plan.slots[i].length : plan.kind === "sets" ? plan.total : e.sets;
             return [
               e.id,
               Array.from({ length: rounds }, () => ({ kg: "", reps: e.defaultReps ? String(e.defaultReps) : "", done: false })),
@@ -218,7 +219,8 @@ export function SessionRunner({
     }
 
     if (group[group.length - 1].id !== ex.id) return;
-    const seconds = parseRestSeconds(group[0].repos);
+    const program = parseWodFormat(b.formatEntete);
+    const seconds = parseRestSeconds(group[0].repos) ?? (program.kind === "rest" ? program.restSeconds : null);
     if (!seconds) return;
     const groupSets = Math.max(...group.map((e) => state[e.id].length));
     const nextGroup = groups[groups.indexOf(group) + 1];
@@ -325,7 +327,7 @@ export function SessionRunner({
 
             {kind === "echauffement" && (
               <>
-                <WarmupTimer durationMin={parseDureeMinutes(b.dureeMin)} />
+                <WarmupTimer durationMin={parseDureeMinutes(b.dureeMin) ?? headerMinutes(b.formatEntete)} />
                 <div className="mt-4">
                   <ExerciseParts
                     exercices={b.exercices}
@@ -339,6 +341,9 @@ export function SessionRunner({
 
             {kind === "mobilite" && (
               <div className="mt-4">
+                <div className="mb-4">
+                  <BlocChrono formatEntete={b.formatEntete} durationMin={parseDureeMinutes(b.dureeMin)} />
+                </div>
                 <ExerciseParts
                   exercices={b.exercices}
                   renderItem={(e) => {
@@ -363,6 +368,7 @@ export function SessionRunner({
                 const groups = restGroups(b.exercices);
                 return (
                   <div className="mt-4 space-y-4">
+                    <BlocChrono formatEntete={b.formatEntete} durationMin={parseDureeMinutes(b.dureeMin)} />
                     {movementGroups(b.formatEntete, b.exercices).map((g, gi) => (
                       <ExerciseGroup key={gi} label={g.label}>
                         {g.items.map((e) => {

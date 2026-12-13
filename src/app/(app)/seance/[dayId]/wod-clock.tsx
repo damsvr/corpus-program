@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ExerciseCard } from "@/components/exercise-card";
 import { extractScoreHint, formatClock, parseWodFormat, type WodProgram } from "@/lib/wod-format";
 import type { RunnerExercice } from "./runner";
-import { usePressGuard } from "./timers";
+import { RestTimer, SegmentPanel, usePressGuard, type Rest } from "./timers";
 
 function ExerciceRef({ e }: { e: RunnerExercice }) {
   return <ExerciseCard ex={e} keepSets />;
@@ -33,6 +33,10 @@ export function WodClock({
   const [now, setNow] = useState(() => Date.now());
   const [scoreInput, setScoreInput] = useState("");
   const [doneScore, setDoneScore] = useState<string | null>(null);
+  // For time / intervalles de course : repos imposé entre les vagues, lancé à la main.
+  const [rest, setRest] = useState<Rest | null>(null);
+  const restSeconds = program.kind === "rest" || program.kind === "fortime" ? program.restSeconds : undefined;
+  const countUp = program.kind === "fortime" || program.kind === "rest" || program.kind === "unknown";
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -47,11 +51,12 @@ export function WodClock({
     if (phase !== "running") return;
     if (program.kind === "emom" && elapsed >= program.totalSeconds) setPhase("done");
     else if (program.kind === "interval" && elapsed >= program.totalSeconds) setPhase("done");
-    else if (program.kind === "amrap" && elapsed >= program.totalSeconds) setPhase("score");
+    else if ((program.kind === "amrap" || program.kind === "segments") && elapsed >= program.totalSeconds) setPhase("score");
     else if (program.kind === "fortime" && program.capSeconds !== null && elapsed >= program.capSeconds) setPhase("score");
   }, [elapsed, phase, program]);
 
   const start = () => {
+    setRest(null);
     setStartedAt(Date.now());
     setNow(Date.now());
     setPhase("running");
@@ -148,13 +153,14 @@ export function WodClock({
     <div className="mt-3 space-y-4">
       {program.kind === "emom" && <EmomRunning program={program} elapsed={elapsed} exercices={exercices} />}
       {program.kind === "interval" && <IntervalRunning program={program} elapsed={elapsed} />}
+      {program.kind === "segments" && <SegmentPanel segments={program.segments} elapsed={elapsed} />}
       {program.kind === "amrap" && (
         <div className="rounded-3xl border border-accent/40 bg-accent/10 p-6 text-center">
           <p className={bigClock}>{formatClock(program.totalSeconds - elapsed)}</p>
           <p className="mt-2 eyebrow !text-accent">Temps restant — AMRAP</p>
         </div>
       )}
-      {(program.kind === "fortime" || program.kind === "unknown") && (
+      {countUp && (
         <div className="rounded-3xl border border-accent/40 bg-accent/10 p-6 text-center">
           <p className={bigClock}>{formatClock(elapsed)}</p>
           <p className="mt-2 eyebrow !text-accent">
@@ -165,9 +171,26 @@ export function WodClock({
         </div>
       )}
 
-      {(program.kind === "fortime" || program.kind === "unknown") && (
+      {restSeconds &&
+        (rest ? (
+          <RestTimer rest={rest} now={now} onSkip={() => setRest(null)} />
+        ) : (
+          <button
+            type="button"
+            onClick={guard(() => setRest({ endsAt: Date.now() + restSeconds * 1000, setIndex: 0, title: "Repos", next: "Le chrono du WOD continue" }))}
+            className={ghostBtn}
+          >
+            Lancer le repos {formatClock(restSeconds)}
+          </button>
+        ))}
+      {countUp && (
         <button type="button" onClick={guard(finishNow)} className={launchBtn}>
           Terminé !
+        </button>
+      )}
+      {program.kind === "segments" && (
+        <button type="button" onClick={guard(() => setPhase("score"))} className={ghostBtn}>
+          Terminer maintenant
         </button>
       )}
       {(program.kind === "emom" || program.kind === "interval") && (
@@ -193,8 +216,8 @@ function EmomRunning({
   elapsed: number;
   exercices: RunnerExercice[];
 }) {
-  const round = Math.min(program.totalRounds, Math.floor(elapsed / 60) + 1);
-  const secsLeft = 60 - (Math.floor(elapsed) % 60);
+  const round = Math.min(program.totalRounds, Math.floor(elapsed / program.roundSeconds) + 1);
+  const secsLeft = program.roundSeconds - (Math.floor(elapsed) % program.roundSeconds);
   const next = round < program.totalRounds ? exercices[round % exercices.length] : null;
   const current = exercices.length ? exercices[(round - 1) % exercices.length] : null;
   return (

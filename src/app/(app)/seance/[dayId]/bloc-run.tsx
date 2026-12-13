@@ -54,7 +54,8 @@ export function BlocRun({
     if (plan.kind !== "interval" || startedAt === null) return;
     const target = intervalOver ? plan.total : intervalRound;
     if (target > applied.current) {
-      markDone(ids, applied.current, target, true);
+      // Chaque mouvement valide ses propres séries : celles des rounds écoulés.
+      plan.slots.forEach((rounds, i) => markDone([ids[i]], 0, rounds.filter((r) => r < target).length, true));
       applied.current = target;
     }
   }, [plan, startedAt, intervalOver, intervalRound]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -70,6 +71,10 @@ export function BlocRun({
     setRest(null);
     setStartedAt(Date.now());
   };
+
+  // Rang de la série du mouvement pour le round en cours ; -1 si ce n'est pas son tour.
+  const slotIndex = (exerciceId: string) =>
+    plan.kind === "interval" ? plan.slots[ids.indexOf(exerciceId)].indexOf(current) : current;
 
   const reset = () => {
     markDone(ids, 0, plan.total, false);
@@ -166,15 +171,18 @@ export function BlocRun({
 
       {movementGroups(bloc.formatEntete, bloc.exercices).map((g, gi) => (
         <ExerciseGroup key={gi} label={g.label}>
-          {g.items.map((e) => (
-            <Movement
-              key={e.id}
-              e={e}
-              slot={started && !finished ? state[e.id]?.[current] : undefined}
-              onChange={(patch) => update(e.id, current, patch)}
-              setNumber={current + 1}
-            />
-          ))}
+          {g.items.map((e) => {
+            const k = slotIndex(e.id);
+            return (
+              <Movement
+                key={e.id}
+                e={e}
+                slot={started && !finished ? state[e.id]?.[k] : undefined}
+                onChange={(patch) => update(e.id, k, patch)}
+                setNumber={k + 1}
+              />
+            );
+          })}
         </ExerciseGroup>
       ))}
 

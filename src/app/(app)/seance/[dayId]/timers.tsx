@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { formatClock } from "@/lib/wod-format";
+import { formatClock, parseWodFormat, segmentAt, type Segment } from "@/lib/wod-format";
 
 /** Horloge qui avance seconde par seconde tant que `active` ; resynchronisée dès l'activation. */
 export function useTick(active: boolean, ms = 1000): number {
@@ -143,6 +143,118 @@ export function HoldTimerList({ seconds, sets, perSide }: { seconds: number; set
           <HoldTimer seconds={seconds} steps={perSide ? 2 : 1} className="" />
         </div>
       ))}
+    </div>
+  );
+}
+
+const vibrate = (pattern: number[]) => {
+  if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(pattern);
+};
+
+/** Temps en cours d'un enchaînement (travail / repos), avec ce qui suit et ce qui reste au total. */
+export function SegmentPanel({ segments, elapsed }: { segments: Segment[]; elapsed: number }) {
+  const { index, remaining } = segmentAt(segments, elapsed);
+  const current = segments[index];
+  const next = segments[index + 1];
+  const total = segments.reduce((a, s) => a + s.seconds, 0);
+
+  // Une vibration à chaque changement de temps : on n'a pas les yeux sur l'écran.
+  const previous = useRef(0);
+  useEffect(() => {
+    if (index > previous.current) vibrate([250, 120, 250]);
+    previous.current = index;
+  }, [index]);
+
+  const rest = current?.rest ?? false;
+  return (
+    <div className={`rounded-3xl border p-5 text-center ${rest ? "border-line bg-bg/60" : "border-accent/40 bg-accent/10"}`}>
+      <p className={`font-mono text-6xl font-extrabold tabular-nums ${rest ? "text-white" : "text-accent"}`}>
+        {formatClock(current ? remaining : 0)}
+      </p>
+      <p className={`mt-2 text-xs font-bold uppercase tracking-[0.16em] ${rest ? "text-muted" : "text-accent"}`}>
+        {current ? current.label : "Terminé ✓"}
+      </p>
+      {current && (
+        <p className="mt-2 text-[0.72rem] text-muted">
+          {next ? `Ensuite : ${next.label} · ${formatClock(next.seconds)}` : "Dernier temps"}
+          {" — reste "}
+          {formatClock(total - elapsed)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Chrono d'un enchaînement à durées fixes, hors WOD : lancer / réinitialiser. */
+function SegmentTimer({ segments, summary }: { segments: Segment[]; summary: string }) {
+  const guard = usePressGuard();
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const now = useTick(startedAt !== null, 250);
+  const elapsed = startedAt ? Math.max(0, (now - startedAt) / 1000) : 0;
+  const total = segments.reduce((a, s) => a + s.seconds, 0);
+  const done = startedAt !== null && elapsed >= total;
+
+  return (
+    <div>
+      {startedAt === null ? (
+        <div className="rounded-2xl border border-line bg-bg/60 p-5 text-center">
+          <p className="font-mono text-4xl font-extrabold tabular-nums text-accent">{formatClock(total)}</p>
+          <p className="mt-1 eyebrow">{summary}</p>
+        </div>
+      ) : (
+        <SegmentPanel segments={segments} elapsed={elapsed} />
+      )}
+      {startedAt === null || done ? (
+        <button type="button" onClick={guard(() => setStartedAt(Date.now()))} className={primaryBtn}>
+          {done ? "Relancer" : "Lancer"}
+        </button>
+      ) : (
+        <button type="button" onClick={guard(() => setStartedAt(null))} className={secondaryBtn}>
+          Réinitialiser
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Chrono d'un bloc hors WOD et hors rounds : celui que décrit son en-tête
+ * (ON/OFF, paliers, passage…), sinon un décompte de la durée du bloc (chrono
+ * libre pour un contre-la-montre ou un bloc sans durée).
+ */
+export function BlocChrono({ formatEntete, durationMin }: { formatEntete: string | null; durationMin: number | null }) {
+  const program = parseWodFormat(formatEntete);
+  if (program.kind === "segments") return <SegmentTimer segments={program.segments} summary={program.summary} />;
+  return <CompactTimer durationMin={program.kind === "fortime" ? null : durationMin} />;
+}
+
+/** Une ligne : temps, libellé, lancer — discret au-dessus des mouvements d'un bloc. */
+function CompactTimer({ durationMin }: { durationMin: number | null }) {
+  const guard = usePressGuard();
+  const totalSeconds = durationMin ? Math.round(durationMin * 60) : null;
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const now = useTick(startedAt !== null);
+  const elapsed = startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0;
+  const done = totalSeconds !== null && startedAt !== null && elapsed >= totalSeconds;
+  const running = startedAt !== null && !done;
+
+  useEffect(() => {
+    if (done) vibrate([250, 120, 250]);
+  }, [done]);
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-line bg-bg/60 px-4 py-2.5">
+      <span className={`font-mono text-xl font-bold tabular-nums ${done ? "text-brand" : "text-accent"}`}>
+        {formatClock(totalSeconds === null ? elapsed : Math.max(0, totalSeconds - elapsed))}
+      </span>
+      <span className="eyebrow">{done ? "Terminé ✓" : totalSeconds === null ? "Chrono libre" : "Durée du bloc"}</span>
+      <button
+        type="button"
+        onClick={guard(() => setStartedAt(running ? null : Date.now()))}
+        className="ml-auto rounded-full border border-accent/40 px-4 py-1.5 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-accent"
+      >
+        {running ? "Réinitialiser" : done ? "Relancer" : "Lancer"}
+      </button>
     </div>
   );
 }
