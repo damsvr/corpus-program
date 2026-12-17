@@ -65,6 +65,11 @@ export function AuthForm({ mode, action, code, profile, source }: Props) {
           </span>
         </label>
       )}
+      {isSignup && (
+        <p className="text-[0.72rem] leading-snug text-muted">
+          Ton nom et ton e-mail sont transmis à ton coach, qui suit les inscriptions à Corpus Program.
+        </p>
+      )}
       {state?.error && (
         <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {state.error}

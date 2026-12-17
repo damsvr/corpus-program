@@ -10,8 +10,9 @@ export const contentType = "image/png";
 async function asset(...p: string[]) {
   return readFile(path.join(process.cwd(), "src/assets", ...p));
 }
+// Polices partagées avec la carte de séance, dessinée dans le navigateur.
 async function font(file: string) {
-  const buf = await asset("fonts", file);
+  const buf = await readFile(path.join(process.cwd(), "public/fonts", file));
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
 }
 

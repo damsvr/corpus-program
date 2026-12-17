@@ -1,21 +1,23 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { finishSession } from "../actions";
 import { classifyBloc, isPerSide, parseHoldSeconds, parseNotation, parseRestSeconds } from "@/lib/format";
 import { restGroups } from "@/lib/rest-plan";
 import { shortExerciceName } from "@/lib/share";
 import { planBloc } from "@/lib/bloc-plan";
-import { formatClock } from "@/lib/wod-format";
+import { formatClock, headerMinutes, parseWodFormat } from "@/lib/wod-format";
 import { BlocRun } from "./bloc-run";
 import { FeedbackBox, type Feedback } from "./feedback-box";
+import { SessionDone } from "./session-done";
+import type { SessionRecord } from "@/lib/progress";
 import { BlocHeader } from "@/components/bloc-header";
 import { ExerciseCard, ExerciseGroup } from "@/components/exercise-card";
 import { exerciseParts, movementGroups } from "@/lib/bloc-view";
 import { ExerciseParts } from "@/components/exercise-parts";
 import { WodClock } from "./wod-clock";
 import {
+  BlocChrono,
   HoldTimerList,
   REST_GRACE_MS,
   RestTimer,
@@ -112,7 +114,6 @@ export function SessionRunner({
   module: "CHARGE" | "VOLUME" | "MOTEUR" | null;
   blocs: RunnerBloc[];
 }) {
-  const router = useRouter();
   const startedAt = useMemo(() => Date.now(), []);
   const [now, setNow] = useState(startedAt);
   const [pending, start] = useTransition();
@@ -127,8 +128,8 @@ export function SessionRunner({
         .filter((b) => classifyBloc(b.nom, b.isWod) === "travail")
         .flatMap((b) => {
           const plan = planBloc(b.formatEntete, b.exercices);
-          return b.exercices.map((e) => {
-            const rounds = plan.kind === "sequence" ? e.sets : plan.total;
+          return b.exercices.map((e, i) => {
+            const rounds = plan.kind === "interval" ? plan.slots[i].length : plan.kind === "sets" ? plan.total : e.sets;
             return [
               e.id,
               Array.from({ length: rounds }, () => ({ kg: "", reps: e.defaultReps ? String(e.defaultReps) : "", done: false })),
@@ -144,6 +145,9 @@ export function SessionRunner({
   const [feedback, setFeedback] = useState<Feedback>({ text: "", audio: null });
   // Séance déjà enregistrée : un nouvel appui ne la recrée pas, il renvoie seulement le message vocal.
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [records, setRecords] = useState<SessionRecord[]>([]);
+  // Séance enregistrée (et message vocal envoyé ou abandonné) : écran de fin.
+  const [finished, setFinished] = useState<{ minutes: number } | null>(null);
 
   useWakeLock();
   const hydrated = useHydrated();
@@ -215,7 +219,8 @@ export function SessionRunner({
     }
 
     if (group[group.length - 1].id !== ex.id) return;
-    const seconds = parseRestSeconds(group[0].repos);
+    const program = parseWodFormat(b.formatEntete);
+    const seconds = parseRestSeconds(group[0].repos) ?? (program.kind === "rest" ? program.restSeconds : null);
     if (!seconds) return;
     const groupSets = Math.max(...group.map((e) => state[e.id].length));
     const nextGroup = groups[groups.indexOf(group) + 1];
@@ -272,13 +277,22 @@ export function SessionRunner({
         }
         id = res.sessionId;
         setSavedId(id);
+        setRecords(res.records ?? []);
       }
       if (feedback.audio && !(await uploadVoice(id, feedback.audio))) {
         setError("Séance enregistrée, mais le message vocal n'a pas pu être envoyé. Réessaie ou continue sans.");
         return;
       }
-      router.push("/historique");
+      showDone();
     });
+
+  const showDone = () => {
+    setFinished({ minutes: Math.max(1, Math.round((Date.now() - startedAt) / 60000)) });
+  };
+
+  if (finished && savedId) {
+    return <SessionDone sessionId={savedId} minutes={finished.minutes} sets={doneCount} records={records} />;
+  }
 
   const input =
     "w-16 rounded-lg border border-line bg-bg/60 px-2 py-2 text-center text-sm outline-none focus:border-brand";
@@ -313,7 +327,7 @@ export function SessionRunner({
 
             {kind === "echauffement" && (
               <>
-                <WarmupTimer durationMin={parseDureeMinutes(b.dureeMin)} />
+                <WarmupTimer durationMin={parseDureeMinutes(b.dureeMin) ?? headerMinutes(b.formatEntete)} />
                 <div className="mt-4">
                   <ExerciseParts
                     exercices={b.exercices}
@@ -327,6 +341,9 @@ export function SessionRunner({
 
             {kind === "mobilite" && (
               <div className="mt-4">
+                <div className="mb-4">
+                  <BlocChrono formatEntete={b.formatEntete} durationMin={parseDureeMinutes(b.dureeMin)} />
+                </div>
                 <ExerciseParts
                   exercices={b.exercices}
                   renderItem={(e) => {
@@ -351,6 +368,7 @@ export function SessionRunner({
                 const groups = restGroups(b.exercices);
                 return (
                   <div className="mt-4 space-y-4">
+                    <BlocChrono formatEntete={b.formatEntete} durationMin={parseDureeMinutes(b.dureeMin)} />
                     {movementGroups(b.formatEntete, b.exercices).map((g, gi) => (
                       <ExerciseGroup key={gi} label={g.label}>
                         {g.items.map((e) => {
@@ -429,7 +447,7 @@ export function SessionRunner({
         {pending ? "Enregistrement…" : savedId ? "Renvoyer le message vocal" : "Terminer la séance"}
       </button>
       {savedId && (
-        <button type="button" onClick={() => router.push("/historique")} className="block w-full text-center text-[0.7rem] uppercase tracking-[0.12em] text-muted underline-offset-4 hover:underline">
+        <button type="button" onClick={showDone} className="block w-full text-center text-[0.7rem] uppercase tracking-[0.12em] text-muted underline-offset-4 hover:underline">
           Continuer sans le message vocal
         </button>
       )}

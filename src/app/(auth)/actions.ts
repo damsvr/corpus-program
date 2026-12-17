@@ -7,8 +7,10 @@ import { signIn } from "@/auth";
 import { db } from "@/lib/db";
 import { isCoachEmail } from "@/lib/roles";
 import { isLinkOpen } from "@/lib/access";
-import { profileFromKey } from "@/lib/profiles";
+import { after } from "next/server";
+import { PROFILE_META, profileFromKey } from "@/lib/profiles";
 import { normalizeSource } from "@/lib/billing";
+import { sendSignup, signupRow } from "@/lib/signup-notify";
 
 export type FormState = { error?: string } | undefined;
 
@@ -65,7 +67,7 @@ export async function signup(_prev: FormState, formData: FormData): Promise<Form
   if (exists) return { error: "Un compte existe déjà avec cet e-mail" };
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
-  await db.user.create({
+  const created = await db.user.create({
     data: {
       email,
       passwordHash,
@@ -78,6 +80,23 @@ export async function signup(_prev: FormState, formData: FormData): Promise<Form
       prs: { create: {} },
       athlete: { create: {} },
     },
+  });
+
+  // Le coach est prévenu de chaque inscription (Google Sheet + e-mail), après la réponse : jamais bloquant.
+  after(async () => {
+    const r = await sendSignup(
+      signupRow({
+        createdAt: created.createdAt,
+        name: created.name,
+        email: created.email,
+        role: created.role,
+        profileLabel: link ? PROFILE_META[link.profile].label : chosen ? PROFILE_META[chosen].label : null,
+        accessLabel: link?.label ?? null,
+        origin: created.signupSource,
+        marketingOptIn: created.marketingOptIn,
+      }),
+    );
+    if (!r.ok && !r.error.includes("non configurée")) console.error(`[inscription] ${r.error}`);
   });
 
   try {

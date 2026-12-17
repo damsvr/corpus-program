@@ -16,6 +16,11 @@ services:
         sync: false
       - key: AUTH_SECRET
         generateValue: true
+      # Inscriptions → Google Sheet + e-mail au coach (docs/inscriptions-google-sheet.md)
+      - key: SIGNUP_WEBHOOK_URL
+        sync: false
+      - key: SIGNUP_WEBHOOK_SECRET
+        sync: false
       - key: NODE_VERSION
         value: 22
       # Abonnement Stripe (voir docs/business/stripe-setup.md)

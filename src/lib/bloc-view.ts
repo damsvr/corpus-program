@@ -29,6 +29,9 @@ type MetaBloc = {
   exercices: { notation: string | null; repos: string | null }[];
 };
 
+/** « 14 min », ou « 11:30 » quand le cap ne tombe pas sur une minute pleine. */
+const formatCap = (s: number) => (s % 60 === 0 ? `${s / 60} min` : formatClock(s));
+
 export function blocDuration(b: Pick<MetaBloc, "dureeMin">): string | null {
   const d = b.dureeMin?.match(/^\s*(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)/);
   return d ? `${d[1].replace(/\s+/g, "")} min` : null;
@@ -41,16 +44,18 @@ export function blocStructure(b: MetaBloc): string | null {
     if (p.kind === "emom") return `EMOM ${minutes(p.totalSeconds)} min`;
     if (p.kind === "interval") return `${p.totalRounds} rounds · toutes les ${formatClock(p.roundSeconds)}`;
     if (p.kind === "amrap") return `AMRAP ${minutes(p.totalSeconds)} min`;
-    if (p.kind === "fortime") return p.capSeconds ? `For time · cap ${minutes(p.capSeconds)} min` : "For time";
+    if (p.kind === "fortime") return p.capSeconds ? `For time · cap ${formatCap(p.capSeconds)}` : "For time";
+    if (p.kind === "segments") return p.summary;
     return null;
   }
   const plan = planBloc(
     b.formatEntete,
-    b.exercices.map((e) => ({ repos: e.repos, sets: parseNotation(e.notation).sets })),
+    b.exercices.map((e) => ({ repos: e.repos, notation: e.notation, sets: parseNotation(e.notation).sets })),
   );
   if (plan.kind === "interval") return `${plan.total} rounds · toutes les ${formatClock(plan.roundSeconds)}`;
   if (plan.kind === "sets") return `${plan.total} séries`;
-  return null;
+  const p = parseWodFormat(b.formatEntete);
+  return p.kind === "segments" ? p.summary : null;
 }
 
 /** Lignes de contexte sous le titre : durée, puis structure. */
@@ -109,9 +114,13 @@ export function movementGroups<T extends { notation: string | null; repos: strin
   if (isWod || exercices.length === 0) return [{ label: null, items: exercices }];
   const plan = planBloc(
     formatEntete,
-    exercices.map((e) => ({ repos: e.repos, sets: parseNotation(e.notation).sets })),
+    exercices.map((e) => ({ repos: e.repos, notation: e.notation, sets: parseNotation(e.notation).sets })),
   );
-  if (plan.kind === "interval") return [{ label: exercices.length > 1 ? `Circuit · ${plan.total} rounds` : null, items: exercices }];
+  if (plan.kind === "interval") {
+    const everyRound = plan.slots.every((s) => s.length === plan.total);
+    const label = everyRound ? "Circuit" : "Chacun son tour";
+    return [{ label: exercices.length > 1 ? `${label} · ${plan.total} rounds` : null, items: exercices }];
+  }
   return restGroups(exercices).map((items) => ({
     label: items.length > 1 ? (plan.kind === "sets" ? `Superset · ${plan.total} séries` : "Superset") : null,
     items,

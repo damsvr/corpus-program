@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import logo from "@/assets/brand/ds-coaching.jpg";
 import {
-  CARD_SIZE,
-  cardQuery,
+  cleanComment,
   COMMENT_MAX,
   RATING_SCALE,
   SHARE_TARGETS,
@@ -12,6 +12,8 @@ import {
   type Rating,
   type ShareTarget,
 } from "@/lib/share-card";
+import type { ShareData } from "@/lib/share-data";
+import { CARD_FONT, drawCard } from "@/lib/share-render";
 
 const ghost = "w-full rounded-full border border-line px-6 py-4 text-sm font-bold uppercase tracking-[0.14em] text-muted disabled:opacity-60";
 
@@ -40,38 +42,28 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Photo recadrée en « cover » sur la carte, calque Corpus par-dessus. JPEG : une photo en PNG pèserait plusieurs Mo. */
-async function compose(photoUrl: string, overlay: Blob, format: CardFormat): Promise<Blob> {
-  const { width, height } = CARD_SIZE[format];
-  const overlayUrl = URL.createObjectURL(overlay);
-  try {
-    const [photo, layer] = await Promise.all([loadImage(photoUrl), loadImage(overlayUrl)]);
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas indisponible");
-    const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight);
-    const w = photo.naturalWidth * scale;
-    const h = photo.naturalHeight * scale;
-    ctx.drawImage(photo, (width - w) / 2, (height - h) / 2, w, h);
-    ctx.drawImage(layer, 0, 0, width, height);
-    return await new Promise((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export impossible"))), "image/jpeg", 0.9),
-    );
-  } finally {
-    URL.revokeObjectURL(overlayUrl);
-  }
+/** Polices et logo de la carte, chargés une fois. */
+async function loadAssets(): Promise<HTMLImageElement> {
+  const faces = [
+    new FontFace(CARD_FONT, "url(/fonts/Poppins-Medium.ttf)", { weight: "500" }),
+    new FontFace(CARD_FONT, "url(/fonts/Poppins-Bold.ttf)", { weight: "700" }),
+  ];
+  const [image] = await Promise.all([
+    loadImage(logo.src),
+    ...faces.map((f) => f.load().then((loaded) => document.fonts.add(loaded))),
+  ]);
+  return image;
 }
 
-export function SharePanel({ sessionId }: { sessionId: string }) {
+export function SharePanel({ data }: { data: ShareData }) {
   const [layout, setLayout] = useState<CardLayout>("fond");
   const [format, setFormat] = useState<CardFormat>("story");
   const [comment, setComment] = useState("");
   const [debouncedComment, setDebouncedComment] = useState("");
   const [show, setShow] = useState({ duration: true, calories: true, performance: true });
   const [ratings, setRatings] = useState<Record<Rating, number>>({ intensity: 0, satisfaction: 0 });
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
+  const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
   const [preview, setPreview] = useState<{ url: string; file: File } | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
@@ -79,7 +71,7 @@ export function SharePanel({ sessionId }: { sessionId: string }) {
   const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedComment(comment), 450);
+    const t = setTimeout(() => setDebouncedComment(comment), 250);
     return () => clearTimeout(t);
   }, [comment]);
 
@@ -88,54 +80,75 @@ export function SharePanel({ sessionId }: { sessionId: string }) {
     setCanShareFiles(Boolean(navigator.canShare?.({ files: [probe] })));
   }, []);
 
-  useEffect(() => () => {
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-  }, [photoUrl]);
-
-  // L'image finale est préparée à l'avance : au clic, navigator.share part tout de suite
-  // (Safari refuse le partage si un téléchargement s'intercale après le geste).
   useEffect(() => {
-    if (layout === "photo" && !photoUrl) {
+    loadAssets()
+      .then(setLogoImage)
+      .catch(() => {
+        setLoading(false);
+        setMessage("Impossible de préparer l'image : recharge la page.");
+      });
+  }, []);
+
+  // L'ancienne image n'est libérée qu'une fois remplacée.
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview.url);
+  }, [preview]);
+
+  // La carte est dessinée sur place (pas de serveur) et prête avant le clic :
+  // Safari refuse le partage si une attente s'intercale après le geste.
+  useEffect(() => {
+    if (!logoImage) return;
+    if (layout === "photo" && !photo) {
       setPreview(null);
       setLoading(false);
       return;
     }
     let cancelled = false;
-    let created: string | null = null;
     setLoading(true);
-    (async () => {
-      try {
-        const q = cardQuery({
+    const fail = () => {
+      if (cancelled) return;
+      setLoading(false);
+      setMessage("Impossible de préparer l'image, essaie une autre photo ou le fond DS Coaching.");
+    };
+    try {
+      const canvas = document.createElement("canvas");
+      drawCard(
+        canvas,
+        data,
+        {
           layout,
           format,
-          comment: debouncedComment,
+          comment: cleanComment(debouncedComment),
           showDuration: show.duration,
           showCalories: show.calories,
           showPerformance: show.performance,
           intensity: ratings.intensity,
           satisfaction: ratings.satisfaction,
-        });
-        const res = await fetch(`/api/share/${sessionId}?${q}`);
-        if (!res.ok) throw new Error("Image indisponible");
-        const overlay = await res.blob();
-        const blob = layout === "photo" && photoUrl ? await compose(photoUrl, overlay, format) : overlay;
-        if (cancelled) return;
-        const ext = blob.type === "image/jpeg" ? "jpg" : "png";
-        const file = new File([blob], `corpus-seance-${layout}-${format}.${ext}`, { type: blob.type });
-        created = URL.createObjectURL(blob);
-        setPreview({ url: created, file });
-        setMessage(null);
-      } catch {
-        if (!cancelled) setMessage("Impossible de préparer l'image, réessaie.");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
+        },
+        { logo: logoImage, photo: photo ? { source: photo, width: photo.naturalWidth, height: photo.naturalHeight } : undefined },
+      );
+      // JPEG avec photo : en PNG elle pèserait plusieurs Mo. PNG sinon (le sticker est transparent).
+      const type = layout === "photo" ? "image/jpeg" : "image/png";
+      canvas.toBlob(
+        (blob) => {
+          if (cancelled) return;
+          if (!blob) return fail();
+          const ext = type === "image/jpeg" ? "jpg" : "png";
+          const file = new File([blob], `corpus-seance-${layout}-${format}.${ext}`, { type });
+          setPreview({ url: URL.createObjectURL(blob), file });
+          setLoading(false);
+          setMessage(null);
+        },
+        type,
+        0.9,
+      );
+    } catch {
+      fail();
+    }
     return () => {
       cancelled = true;
-      if (created) URL.revokeObjectURL(created);
     };
-  }, [sessionId, layout, format, debouncedComment, show, ratings, photoUrl]);
+  }, [data, logoImage, layout, format, debouncedComment, show, ratings, photo]);
 
   const ready = Boolean(preview) && !loading && comment === debouncedComment;
 
@@ -176,12 +189,19 @@ export function SharePanel({ sessionId }: { sessionId: string }) {
     }
   };
 
-  const onPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
-    setPhotoUrl(URL.createObjectURL(f));
-    setLayout("photo");
+    const url = URL.createObjectURL(f);
+    try {
+      setPhoto(await loadImage(url));
+      setLayout("photo");
+    } catch {
+      setMessage("Photo illisible, choisis-en une autre.");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   };
 
   const pill = (active: boolean) =>
@@ -244,7 +264,7 @@ export function SharePanel({ sessionId }: { sessionId: string }) {
         <p className="eyebrow">Fond</p>
         <div className="flex gap-2">
           <button type="button" aria-pressed={layout === "photo"} className={pill(layout === "photo")}
-            onClick={() => (photoUrl ? setLayout("photo") : photoInput.current?.click())}>
+            onClick={() => (photo ? setLayout("photo") : photoInput.current?.click())}>
             Ma photo
           </button>
           <button type="button" aria-pressed={layout === "fond"} className={pill(layout === "fond")} onClick={() => setLayout("fond")}>
@@ -254,8 +274,8 @@ export function SharePanel({ sessionId }: { sessionId: string }) {
             Sticker
           </button>
         </div>
-        <input ref={photoInput} type="file" accept="image/*" className="hidden" onChange={onPhoto} />
-        {layout === "photo" && photoUrl && (
+        <input ref={photoInput} type="file" accept="image/*" className="hidden" onChange={(e) => void onPhoto(e)} />
+        {layout === "photo" && photo && (
           <button type="button" onClick={() => photoInput.current?.click()} className="text-xs font-bold uppercase tracking-[0.12em] text-accent">
             Changer de photo
           </button>
@@ -280,7 +300,7 @@ export function SharePanel({ sessionId }: { sessionId: string }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview.url} alt="Aperçu de la carte de séance" className="block h-full w-full object-cover" />
         )}
-        {layout === "photo" && !photoUrl && (
+        {layout === "photo" && !photo && (
           <button
             type="button"
             onClick={() => photoInput.current?.click()}
@@ -292,6 +312,9 @@ export function SharePanel({ sessionId }: { sessionId: string }) {
         )}
         {loading && <div className="absolute inset-0 animate-pulse bg-black/30" aria-hidden />}
       </div>
+      {preview && (
+        <p className="text-center text-xs text-muted">Appui long sur l&apos;image pour l&apos;ajouter à tes photos.</p>
+      )}
       {layout === "sticker" && (
         <p className="text-center text-xs text-muted">
           Enregistre le sticker, puis pose-le sur ta photo dans la story Instagram ou Snapchat.
@@ -329,6 +352,9 @@ export function SharePanel({ sessionId }: { sessionId: string }) {
 
       <section className="space-y-3">
         <p className="eyebrow">Partager sur</p>
+        {canShareFiles && (
+          <p className="text-xs text-muted">Ton téléphone ouvre son menu de partage : choisis-y l&apos;appli.</p>
+        )}
         <div className="grid grid-cols-3 gap-3">
           {SHARE_TARGETS.map((t) => {
             const s = TARGET_STYLE[t.id];

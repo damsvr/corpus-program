@@ -1,5 +1,5 @@
-// Options de la carte de partage (`/api/share/[id]`) et réseaux proposés dans `/partager/[id]`.
-// Module pur (pas de Prisma) : partagé entre la route d'image, le panneau client et les tests.
+// Options de la carte de partage et réseaux proposés dans `/partager/[id]`.
+// Module pur (pas de Prisma) : partagé entre le dessin de la carte, le panneau et les tests.
 
 export type CardLayout = "fond" | "photo" | "sticker";
 export type CardFormat = "story" | "post";
@@ -25,12 +25,6 @@ export const RATING_SCALE: Record<Rating, { title: string; levels: [string, stri
   satisfaction: { title: "Satisfaction", levels: ["Fatigué·e", "Mitigé·e", "Satisfait·e", "Content·e", "Fier·ère · PR"] },
 };
 
-/** "3" -> 3 ; tout ce qui n'est pas un entier de 1 à 5 -> 0 (non renseigné). */
-export function parseRating(raw: string | null | undefined): number {
-  const n = Number(raw);
-  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
-}
-
 export const COMMENT_MAX = 140;
 
 /** Story 9:16 (Instagram/Snapchat/TikTok/WhatsApp statut) ou post 4:5 (fil Instagram/Facebook). */
@@ -44,32 +38,6 @@ export function cleanComment(raw: string | null | undefined): string {
   const flat = (raw ?? "").replace(/\s+/g, " ").trim();
   const chars = Array.from(flat);
   return chars.length <= COMMENT_MAX ? flat : chars.slice(0, COMMENT_MAX).join("").trimEnd();
-}
-
-export function parseCardOptions(params: URLSearchParams): CardOptions {
-  const layout = params.get("style");
-  const hide = new Set((params.get("hide") ?? "").split(",").filter(Boolean));
-  return {
-    layout: layout === "photo" || layout === "sticker" ? layout : "fond",
-    format: params.get("format") === "post" ? "post" : "story",
-    comment: cleanComment(params.get("c")),
-    showDuration: !hide.has("duree"),
-    showCalories: !hide.has("kcal"),
-    showPerformance: !hide.has("perf"),
-    intensity: parseRating(params.get("int")),
-    satisfaction: parseRating(params.get("sat")),
-  };
-}
-
-export function cardQuery(o: CardOptions): string {
-  const p = new URLSearchParams({ style: o.layout, format: o.format });
-  const hide = [!o.showDuration && "duree", !o.showCalories && "kcal", !o.showPerformance && "perf"].filter(Boolean);
-  if (hide.length) p.set("hide", hide.join(","));
-  const c = cleanComment(o.comment);
-  if (c) p.set("c", c);
-  if (parseRating(String(o.intensity))) p.set("int", String(o.intensity));
-  if (parseRating(String(o.satisfaction))) p.set("sat", String(o.satisfaction));
-  return p.toString();
 }
 
 export type ShareTargetId = "instagram" | "facebook" | "whatsapp" | "snapchat" | "tiktok" | "x";

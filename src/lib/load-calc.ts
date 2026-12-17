@@ -16,7 +16,7 @@ export type PrValues = {
   poidsDeCorpsKg: number | null;
 };
 
-type Lift = Exclude<keyof PrValues, "poidsDeCorpsKg">;
+export type Lift = Exclude<keyof PrValues, "poidsDeCorpsKg">;
 
 const LIFT_PATTERNS: [RegExp, Lift][] = [
   [/snatch|arrach/i, "arracheKg"],
@@ -96,3 +96,18 @@ export function isPercentCharge(charge: string | null): boolean {
 export function hasPrLift(nom: string): boolean {
   return liftFor(nom, true) !== null;
 }
+
+/** Lift de PR correspondant au nom du mouvement (variantes haltère/KB exclues), ou null. */
+export function prLiftFor(nom: string): Lift | null {
+  return liftFor(nom, true);
+}
+
+export const LIFT_LABEL: Record<Lift, string> = {
+  arracheKg: "Arraché",
+  epauleJeteKg: "Épaulé-jeté",
+  backSquatKg: "Back squat",
+  frontSquatKg: "Front squat",
+  souleveDeTerreKg: "Soulevé de terre",
+  developpeCoucheKg: "Développé couché",
+  developpeMilitaireKg: "Développé militaire",
+};

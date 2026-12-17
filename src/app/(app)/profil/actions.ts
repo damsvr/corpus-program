@@ -8,7 +8,9 @@ import { PROFILE_KEYS } from "@/lib/profiles";
 import { requireCoach, requireUser } from "@/lib/session";
 import { endOfDay, newAccessCode } from "@/lib/access";
 import { parseMonday } from "@/lib/week-label";
+import { sendSignup, signupRow } from "@/lib/signup-notify";
 import { normalizeSessionsPerWeek } from "@/lib/session-plan";
+import { parseMmss } from "@/lib/progress";
 import type { SaveState } from "@/components/save-form";
 
 const kg = z
@@ -41,12 +43,21 @@ export async function savePrs(_p: SaveState, fd: FormData): Promise<SaveState> {
   const raw = Object.fromEntries(Object.keys(prsSchema.shape).map((k) => [k, String(fd.get(k) ?? "")]));
   const parsed = prsSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const before = await db.prs.findUnique({ where: { userId: user.id } });
   await db.prs.upsert({
     where: { userId: user.id },
     create: { userId: user.id, ...parsed.data },
     update: parsed.data,
   });
+  // Historique des records (courbes de progression) : une ligne par valeur modifiée.
+  const changed = Object.entries(parsed.data).flatMap(([field, v]) => {
+    if (v === null || v === (before?.[field as keyof typeof parsed.data] ?? null)) return [];
+    const value = typeof v === "number" ? v : parseMmss(v);
+    return value === null ? [] : [{ userId: user.id, field, value, source: "profil" }];
+  });
+  if (changed.length) await db.prHistory.createMany({ data: changed });
   revalidatePath("/profil");
+  revalidatePath("/historique");
   return { ok: true };
 }
 
@@ -124,6 +135,24 @@ export async function saveCycleStart(_p: SaveState, fd: FormData): Promise<SaveS
   }
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/** Envoie une ligne de test à la Google Sheet des inscriptions (vérifie le branchement). */
+export async function testSignupSheet(_p: SaveState): Promise<SaveState> {
+  const user = await requireCoach();
+  const r = await sendSignup(
+    signupRow({
+      createdAt: new Date(),
+      name: "TEST — à supprimer",
+      email: user.email,
+      role: "ATHLETE",
+      profileLabel: null,
+      accessLabel: null,
+      marketingOptIn: false,
+    }),
+    { test: true },
+  );
+  return r.ok ? { ok: true } : { error: r.error };
 }
 
 const accessLinkSchema = z

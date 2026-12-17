@@ -87,6 +87,7 @@ model User {
   programs           Program[]
   sessions           SessionLog[]
   cycles             CycleCalendar[]
+  prHistory          PrHistory[]
 }
 
 // Lien d'inscription gratuit partagé par le coach (ex. préparation TyRun en
@@ -285,4 +286,19 @@ model SessionVoiceNote {
   durationSec Int
   data        Bytes
   createdAt   DateTime   @default(now())
+}
+
+// Historique des records (Prs ne garde que la valeur actuelle) : une ligne à
+// chaque changement, depuis le profil ou depuis une séance (« Mettre à jour mon
+// record »). value = kg pour les charges, secondes pour row2000m / course5km.
+model PrHistory {
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  field  String
+  value  Float
+  source String   // "profil" | "seance"
+  at     DateTime @default(now())
+
+  @@index([userId, field, at])
 }
