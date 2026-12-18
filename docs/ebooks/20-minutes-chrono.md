@@ -4,7 +4,7 @@
 *Un programme DS Coaching · Corpus Program (profil Functional)*
 *Par Damien, coach, papa et athlète passé 40 ans.*
 
-> **Statut : premier jet à relire par Damien.** Les exercices, les répétitions et les charges sont des propositions cohérentes avec le profil Functional ; c'est à toi, le coach, de les valider ou de les ajuster avant la mise en page. Les passages entre crochets `[…]` sont à compléter.
+> **Statut : texte validé par Damien, prêt pour la mise en page.** (Note interne, à retirer dans la version mise en page.)
 
 ---
 
@@ -96,8 +96,6 @@ Chaque séance suit le même schéma. Tu n'as pas à réfléchir, juste à lance
 **Quelle charge choisir ?** Pas de chiffre magique selon l'âge ou le sexe. Prends une charge avec laquelle tu fais **12 goblet squats propres en gardant 2 à 3 répétitions en réserve**.
 - Si tu en fais 20 facilement : prends plus lourd.
 - Si tu n'arrives pas à 10 : prends plus léger.
-
-[Damien : ajouter ici tes repères de charge habituels si tu en donnes à tes athlètes, par ex. « la plupart des débutants commencent entre … et … kg ».]
 
 **À la salle :** même programme. Tu as juste plus de choix de charges, ce qui facilite la progression.
 
@@ -377,7 +375,7 @@ Tu as fait le plus dur : installer l'habitude. Maintenant, tu as trois options.
 2. **Passer à Corpus Program, profil Functional** : la suite logique de ce guide. 4 jours de 3 modules de 20 minutes (Charge, Volume, Moteur), un jour tampon pour les semaines qui déraillent, une nouvelle semaine chaque lundi, tes charges calculées en kg, une vidéo pour chaque mouvement, et un retour au coach après chaque séance.
 3. **Changer d'objectif** : préparer un Hyrox ou un TyRun (profil Hybrid), ou progresser en CrossFit (profil CrossFit). Le changement de profil se fait librement dans l'appli.
 
-**Offre lecteurs :** [à définir avec Damien, par ex. « 1er mois au tarif fondateur » ou un code promo Stripe].
+**Offre lecteurs : ton 1er mois à moitié prix.** Au moment de t'abonner, entre le code **EBOOK50** sur la page de paiement.
 
 **Commencer :** www.dscoachonline.com/partage
 **Me suivre et poser une question :** Instagram **@ds.coach.online**
