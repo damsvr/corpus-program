@@ -72,6 +72,25 @@ tr:nth-child(even) td{background:var(--soft)}
 td em{color:var(--muted)}
 .box{display:inline-block;width:4.5mm;height:4.5mm;border:.5mm solid var(--hot);border-radius:1mm;vertical-align:middle}
 .veg{display:inline-block;font-size:7pt;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#1f7a4f;background:#e3f3ea;border-radius:1mm;padding:.2mm 1.5mm;margin-right:1mm;vertical-align:middle}
+.toc ol{list-style:none;padding:0;margin:6mm 0 0;height:226mm;display:flex;flex-direction:column;justify-content:space-between;counter-reset:t}
+.toc li{counter-increment:t;display:flex;align-items:center;gap:6mm;font-size:15pt;font-weight:600;padding-bottom:3mm;border-bottom:.3mm solid var(--line);margin:0}
+.toc li::before{content:counter(t,decimal-leading-zero);font-weight:800;font-size:20pt;color:#ff7a2f;min-width:14mm}
+blockquote.key{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--from),var(--to)) border-box;border:1mm solid transparent;border-radius:4mm;padding:4mm 6mm;margin:6mm 0;color:var(--ink);font-size:11.5pt;break-inside:avoid}
+blockquote.key p{margin:0}
+blockquote.key strong{color:#d9421c}
+.seance{margin:6mm 0 4mm;break-inside:auto}
+.seance-title{font-size:11pt;padding:2.5mm 4mm;border-radius:2.5mm;background:var(--anth);color:#fff;margin-bottom:3mm;break-after:avoid}
+.seance-title strong{color:#ffb02e}
+.part{background:#fff;border-radius:3mm;padding:3mm 4.5mm;margin:0 0 3mm;box-shadow:0 .6mm 2.5mm rgba(0,0,0,.16);border:.2mm solid #eee;break-inside:avoid}
+.part ul{margin:1.5mm 0 0}
+.part>strong:first-child{color:#d9421c}
+.part-note{margin:2mm 0 0;font-size:9.5pt;color:var(--muted)}
+h4{font-weight:800;font-size:12pt;margin:0 0 3mm;color:var(--anth)}
+.recipe{background:#fff;border-radius:3mm;padding:4mm 5mm;margin:0 0 5mm;box-shadow:0 .6mm 2.5mm rgba(0,0,0,.16);border:.2mm solid #eee;break-inside:avoid}
+.recipe-cols{display:grid;grid-template-columns:1fr 1.25fr;gap:6mm}
+.recipe-label{margin:0 0 1.5mm;font-size:8.5pt;text-transform:uppercase;letter-spacing:.08em;color:#d9421c}
+.recipe ul{margin:0;padding-left:5mm;font-size:9.6pt}
+.recipe li{margin:0 0 .8mm}
 .back{justify-content:center;align-items:flex-start;break-after:auto;break-before:page}
 .back h2{font-size:30pt;color:#fff}
 .back p{font-size:13pt;color:#e6e2dc}
@@ -91,4 +110,68 @@ back = """<div class="back"><h2>Et maintenant,<br><span class="grad">on continue
 <p><strong>Ton 1er mois à moitié prix</strong> avec le code <strong>EBOOK50</strong>.</p>
 <p>Une question ? Instagram <strong>@ds.coach.online</strong></p>
 <p class="small">© DS Coaching · Corpus Program. Ce guide ne remplace pas un avis médical. Écoute ton corps, adapte les charges, et arrête-toi en cas de douleur.</p></div>"""
+from bs4 import BeautifulSoup, NavigableString
+soup = BeautifulSoup(html, "html.parser")
+# Sommaire pleine page
+for sec in soup.select("section.chapter"):
+    h = sec.find("h2")
+    if h and h.get_text(strip=True).lower() == "sommaire":
+        sec["class"] = ["chapter", "toc"]
+# Encadrés « à retenir »
+for bq in soup.find_all("blockquote"):
+    first = bq.find("p")
+    if first and first.get_text().lstrip().startswith("★"):
+        bq["class"] = ["key"]
+        for t in first.find_all(string=True):
+            if "★" in t:
+                t.replace_with(t.replace("★", "", 1).lstrip()); break
+# Séances : titre + parties dans des cadres ombrés
+LABELS = ("Préparation", "Travail", "Retour au calme")
+def nxt(el):
+    n = el.next_sibling
+    while isinstance(n, NavigableString) and not n.strip():
+        n = n.next_sibling
+    return n
+for para in list(soup.find_all("p")):
+    st = para.find("strong")
+    if not (st and para.contents and para.contents[0] is st and st.get_text().startswith("Séance")):
+        continue
+    card = soup.new_tag("div", attrs={"class": "seance"})
+    title = soup.new_tag("div", attrs={"class": "seance-title"})
+    for c in list(para.contents): title.append(c.extract())
+    card.append(title)
+    ul = nxt(para)
+    if ul is not None and getattr(ul, "name", None) == "ul":
+        ul = ul.extract()
+        items = ul.find_all("li", recursive=False)
+        labelled = any(li.get_text().strip().startswith(LABELS) for li in items)
+        if labelled:
+            last = None
+            for li in items:
+                if li.get_text().strip().startswith(LABELS) or last is None:
+                    box = soup.new_tag("div", attrs={"class": "part"})
+                    for c in list(li.contents): box.append(c.extract())
+                    card.append(box); last = box
+                else:
+                    extra = soup.new_tag("p", attrs={"class": "part-note"})
+                    for c in list(li.contents): extra.append(c.extract())
+                    last.append(extra)
+        else:
+            box = soup.new_tag("div", attrs={"class": "part"}); box.append(ul); card.append(box)
+    para.replace_with(card)
+# Recettes : fiche ombrée, ingrédients | préparation
+for h4 in list(soup.find_all("h4")):
+    card = soup.new_tag("div", attrs={"class": "recipe"})
+    h4.insert_before(card)
+    card.append(h4.extract())
+    cols = soup.new_tag("div", attrs={"class": "recipe-cols"}); card.append(cols)
+    n = nxt(card); col = None
+    while n is not None and getattr(n, "name", None) in ("p", "ul"):
+        nn = nxt(n)
+        if n.name == "p":
+            col = soup.new_tag("div", attrs={"class": "recipe-col"}); cols.append(col)
+            n["class"] = ["recipe-label"]
+        (col or cols).append(n.extract())
+        n = nn
+html = str(soup)
 out.write_text(f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>20 minutes chrono</title><style>{css}</style></head><body>{cover}{html}{back}</body></html>', encoding="utf-8")
