@@ -137,42 +137,45 @@ Le plan suit la même logique que les cycles de Corpus Program : **des blocs de 
 ### Bloc 1 (semaines 1 à 6) : les fondations
 
 **Séance A — Charge (force)**
-- **Préparation, 4 min**, 2 tours : 10 squats au poids du corps · 5 inchworms (descendre en planche en marchant avec les mains, remonter) · 10 cercles de bras.
+- **Préparation, 4 min**, 2 tours : 10 Samson lunges (5 par jambe : grande fente avant, bras tendus vers le ciel) · 5 inchworms (descendre en planche en marchant avec les mains, remonter) · 6 scorpions alternés (3 par côté : allongé sur le ventre, le pied vient vers la main opposée).
 - **Travail, 13 min** : EMOM 12 minutes, 4 tours de :
   - minute 1 : **goblet squat**
-  - minute 2 : **rowing unilatéral** avec la kettlebell ou un haltère, la main libre en appui sur une chaise (répétitions par bras)
-  - minute 3 : **pompes** (inclinées si besoin)
+  - minute 2 : **rowing unilatéral** avec la kettlebell ou un haltère, la main libre en appui sur une chaise : **30 secondes bras droit, 30 secondes bras gauche**, sans repos
+  - minute 3 : **pike shoulder taps** : en position pike (fesses hautes, corps en V inversé), toucher l'épaule opposée en alternant (nombre total de touches)
 - **Retour au calme, 3 min** : étirement des hanches et de la poitrine, puis note ta séance.
 
-| Semaine | Goblet squat | Rowing (par bras) | Pompes |
+| Semaine | Goblet squat | Rowing | Pike shoulder taps |
 |---|---|---|---|
-| 1 | 8 | 8 | 5 |
-| 2 | 9 | 9 | 6 |
-| 3 | 10 | 10 | 7 |
-| 4 | 12 | 10 | 8 |
-| 5 | 12 (ou + lourd) | 12 | 10 |
-| 6 *(allégée)* | EMOM 9 min, 8 reps | 8 | 5 |
+| 1 | 8 | 30 s / bras | 10 |
+| 2 | 9 | 30 s / bras | 12 |
+| 3 | 10 | 30 s / bras, plus lourd si possible | 14 |
+| 4 | 12 | 30 s / bras | 16 |
+| 5 | 12 (ou + lourd) | 30 s / bras, plus lourd si possible | 20 |
+| 6 *(allégée)* | EMOM 9 min, 8 reps | 30 s / bras, léger | 10 |
+
+Au rowing, on progresse en **charge**, pas en temps : quand tu fais plus de 15 répétitions propres en 30 secondes, prends plus lourd.
 
 **Séance B — Volume (renforcement)**
-- **Préparation, 4 min**, 2 tours : 10 ponts fessiers · 10 « bird dogs » (5 par côté) · 30 s de planche.
-- **Travail, 13 min** : 3 tours, sans courir, **tempo lent : 3 secondes pour descendre** :
+- **Préparation, 4 min**, 2 tours : 10 ponts fessiers · 5 up and downs (s'allonger au sol sur le ventre et se relever) · 30 s de military plank (passer de la planche sur les avant-bras à la planche sur les mains, et revenir).
+- **Travail, 13 min** : **AMRAP 12 minutes**, le maximum de tours, sans sacrifier le **tempo lent : 3 secondes pour descendre** :
   - **fentes arrière**, en alternant les jambes
   - **soulevé de terre jambes tendues** (roumain) avec la charge
   - **développé épaules** debout avec la charge, un bras après l'autre si tu n'as qu'une kettlebell
-  - **planche** sur les avant-bras
+  - **toe touches** : allongé sur le dos, jambes tendues à la verticale, monter le buste pour toucher les pieds
+- Note ton nombre de tours : c'est ton repère pour la semaine suivante.
 - **Retour au calme, 3 min** : étirement de l'arrière des cuisses et des épaules.
 
-| Semaine | Fentes (par jambe) | Soulevé roumain | Développé (par bras) | Planche |
+| Semaine | Fentes (par jambe) | Soulevé roumain | Développé (par bras) | Toe touches |
 |---|---|---|---|---|
-| 1 | 6 | 8 | 6 | 20 s |
-| 2 | 7 | 10 | 7 | 25 s |
-| 3 | 8 | 10 | 8 | 30 s |
-| 4 | 8 | 12 | 8 | 35 s |
-| 5 | 10 | 12 | 10 | 40 s |
-| 6 *(allégée)* | 2 tours seulement, reps de la semaine 2 | | | |
+| 1 | 6 | 8 | 6 | 8 |
+| 2 | 7 | 10 | 7 | 10 |
+| 3 | 8 | 10 | 8 | 12 |
+| 4 | 8 | 12 | 8 | 12 |
+| 5 | 10 | 12 | 10 | 15 |
+| 6 *(allégée)* | AMRAP 8 minutes, reps de la semaine 2 | | | |
 
 **Séance C — Moteur (souffle)**
-- **Préparation, 4 min** : 1 min de marche sur place rapide · 10 squats · 10 swings légers · 10 mountain climbers · 1 min de jumping jacks (ou pas chassés).
+- **Préparation, 4 min** : 1 min de jumping jacks ou de saut à la corde · 10 russian baby makers (en squat profond, mains jointes, pousser les genoux avec les coudes et ouvrir les hanches) · 10 swings légers · 10 mountain climbers · 1 min de jumping jacks ou de corde à nouveau.
 - **Travail, 13 min** : **AMRAP 12 minutes**, le maximum de tours de :
   - 10 **kettlebell swings** (ou 10 soulevés de terre avec haltères)
   - 8 **squats** (sautés si tu te sens bien, sinon au poids du corps)
@@ -198,18 +201,18 @@ Mêmes séances, exercices un cran plus exigeants. **Si une répétition se dég
 **Séance A — Charge** : EMOM 12 minutes, 4 tours de :
 - minute 1 : **fentes avant alternées** avec la charge (répétitions par jambe)
 - minute 2 : **soulevé de terre roumain** lourd (prends plus lourd qu'au bloc 1 si tu peux)
-- minute 3 : **pompes** (au sol si tu les faisais inclinées, ou mains sur une chaise et pieds au sol plus loin)
+- minute 3 : **pike shoulder taps**, pieds surélevés sur une marche ou une chaise basse si c'est devenu facile
 
-| Semaine | Fentes avant (par jambe) | Soulevé roumain | Pompes |
+| Semaine | Fentes avant (par jambe) | Soulevé roumain | Pike shoulder taps |
 |---|---|---|---|
-| 7 | 6 | 8 | 6 |
-| 8 | 7 | 9 | 7 |
-| 9 | 8 | 10 | 8 |
-| 10 | 8 (ou + lourd) | 12 | 10 |
-| 11 | 10 | 12 (ou + lourd) | 12 |
+| 7 | 6 | 8 | 12 |
+| 8 | 7 | 9 | 14 |
+| 9 | 8 | 10 | 16 |
+| 10 | 8 (ou + lourd) | 12 | 18 |
+| 11 | 10 | 12 (ou + lourd) | 20 |
 | 12 *(allégée)* | EMOM 9 min, reps de la semaine 7 | | |
 
-**Séance B — Volume** : 3 tours, tempo 3 secondes à la descente :
+**Séance B — Volume** : **AMRAP 12 minutes**, tempo 3 secondes à la descente :
 - **goblet squat avec pause** de 2 secondes en bas
 - **rowing unilatéral**, 2 secondes de pause en haut
 - **pont fessier sur une jambe**
@@ -222,7 +225,7 @@ Mêmes séances, exercices un cran plus exigeants. **Si une répétition se dég
 | 9 | 8 | 10 | 10 | 30 s |
 | 10 | 8 (ou + lourd) | 12 | 12 | 30 s |
 | 11 | 10 | 12 | 12 | 40 s |
-| 12 *(allégée)* | 2 tours seulement, reps de la semaine 8 | | | |
+| 12 *(allégée)* | AMRAP 8 minutes, reps de la semaine 8 | | | |
 
 **Séance C — Moteur** : **intervalles**, 12 minutes en alternant **40 secondes d'effort / 20 secondes de repos**, 3 tours de :
 - kettlebell swings
@@ -238,6 +241,16 @@ Mêmes séances, exercices un cran plus exigeants. **Si une répétition se dég
 | 12 *(allégée)* | 30 s / 30 s, 2 tours |
 
 **Séance D (bonus)** : identique au bloc 1, avec 10 min de marche et 2 min de gainage en plus si tu as le temps.
+
+### Option : +5 à 10 minutes bras et épaules
+
+Pour ceux qui le souhaitent, après la séance A ou B (jamais après la C), ajoute ce complément. **2 à 3 tours**, 30 secondes de repos entre les tours :
+- 10 **curls biceps** avec les haltères ou la kettlebell
+- 10 **extensions triceps** au-dessus de la tête, avec un haltère ou la kettlebell tenue à deux mains
+- 10 **élévations latérales** avec les haltères (ou une main à la fois avec la kettlebell, très légère)
+- 8 **dips sur une chaise** (jambes pliées pour faciliter, tendues pour corser)
+
+Commence par 2 tours au bloc 1, passe à 3 tours au bloc 2. C'est une option : si tu manques de temps, tu ne la fais pas, et ta séance compte quand même.
 
 ### Semaine 13 : tests et bilan
 - **Jour 1** : séance A légère (2 tours seulement).
@@ -287,6 +300,16 @@ Une habitude nouvelle toutes les 2 à 3 semaines. Pas tout en même temps.
 
 Les jours de séance, tu peux augmenter un peu les féculents. Les jours sans, un peu plus de légumes.
 
+### L'inspiration : la Crète et la Sardaigne
+Les régimes traditionnels de Crète et de Sardaigne sont parmi les plus étudiés au monde. Le modèle méditerranéen a notamment été testé dans un grand essai espagnol (PREDIMED) chez des personnes à risque cardiovasculaire, avec moins d'accidents cardiovasculaires qu'un régime pauvre en graisses. Pas besoin de vivre au bord de la mer pour en garder l'essentiel :
+- **l'huile d'olive** comme graisse principale, crue ou en cuisson douce ;
+- **des légumes et des légumineuses tous les jours** : lentilles, pois chiches, haricots, fèves ;
+- **des céréales peu raffinées** : pain complet ou au levain, orge, boulgour, pâtes complètes ;
+- **du poisson** 2 fois par semaine, **des œufs, du yaourt et du fromage de brebis ou de chèvre** avec modération ;
+- **la viande rouge** occasionnelle, plutôt en petite quantité dans un plat de légumes ;
+- **des fruits, des noix et des herbes** (origan, thym, romarin, citron) pour le goût ;
+- **manger ensemble, à table, lentement**. En Sardaigne, le repas est un moment de famille. C'est aussi une habitude santé.
+
 ### Combien de protéines ?
 Après 40 ans, les muscles ont besoin d'un peu plus de protéines pour se construire et se maintenir. Un repère souvent cité pour les personnes actives : **environ 1,2 à 1,6 g par kilo de poids de corps et par jour**, réparti sur les repas. Pas besoin de calculer : une paume à chaque repas t'en rapproche.
 
@@ -302,7 +325,34 @@ Après 40 ans, les muscles ont besoin d'un peu plus de protéines pour se constr
 ### L'alcool et le sucre
 Pas d'interdit, mais un constat : l'alcool abîme le sommeil, et le sommeil est ta première source de récupération. Si tu veux un levier simple : **pas d'alcool les soirs avant une séance A**.
 
-[Damien : ajouter ici 3 ou 4 de tes repas ou collations « type » de papa pressé, avec une photo. C'est ce que les lecteurs retiendront le plus.]
+### 9 idées de repas pour toute la famille
+Simples, rapides, complètes, à l'inspiration méditerranéenne. Quantités pour **4 personnes** (2 adultes, 2 enfants) ; les adultes qui s'entraînent ajoutent un peu de protéines à leur assiette. 🌱 = végétarien.
+
+**Petits-déjeuners (5 à 10 minutes)**
+
+| Idée | Ce qu'il faut | Comment |
+|---|---|---|
+| 🌱 **Overnight oats méditerranéens** | 200 g de flocons d'avoine, 500 g de yaourt grec, 300 ml de lait, 2 pommes ou une poignée de fruits rouges, une poignée de noix, miel | La veille : mélanger flocons, yaourt et lait dans 4 bocaux. Le matin : ajouter les fruits, les noix et un filet de miel |
+| **Œufs brouillés, tomates et feta** | 6 à 8 œufs, 200 g de tomates cerises, 100 g de feta, pain complet ou au levain, une orange par personne | Brouiller les œufs à feu doux avec un filet d'huile d'olive, ajouter les tomates coupées et la feta émiettée. Servir avec le pain grillé et l'orange |
+| **Tartines ricotta, saumon fumé et concombre** | Pain de seigle ou complet, 250 g de ricotta, 150 g de saumon fumé (ou jambon cuit pour les enfants), 1 concombre, citron | Tartiner la ricotta, ajouter le saumon et des rondelles de concombre, un trait de citron. Un fruit à côté |
+
+**Déjeuners (10 à 15 minutes, à préparer la veille ou le matin)**
+
+| Idée | Ce qu'il faut | Comment |
+|---|---|---|
+| 🌱 **Salade crétoise de pois chiches** | 2 bocaux de pois chiches, 4 tomates, 1 concombre, 1 oignon rouge, 150 g de feta, olives, huile d'olive, origan, pain complet | Rincer les pois chiches, couper les légumes, mélanger avec la feta, les olives, l'huile et l'origan. Se garde 2 jours au frigo |
+| **Pâtes complètes au thon, tomates et câpres** | 400 g de pâtes complètes, 2 boîtes de thon au naturel, 400 g de tomates concassées, câpres, olives, roquette ou épinards | Cuire les pâtes. Pendant ce temps, chauffer les tomates avec le thon, les câpres et les olives. Mélanger, ajouter la roquette au dernier moment |
+| **Wraps poulet, houmous et crudités** | 4 à 6 galettes complètes, 400 g de poulet cuit (les restes de la veille), 1 pot de houmous, carottes râpées, salade, tomates | Tartiner le houmous, garnir de poulet et de crudités, rouler. Les enfants composent le leur |
+
+**Dîners (20 à 30 minutes)**
+
+| Idée | Ce qu'il faut | Comment |
+|---|---|---|
+| 🌱 **Minestrone sarde** | 1 oignon, 2 carottes, 2 courgettes, 2 pommes de terre, 1 boîte de haricots blancs ou de fèves, 1 boîte de tomates, 150 g de petites pâtes ou de fregola, parmesan ou pecorino | Faire revenir l'oignon dans l'huile d'olive, ajouter les légumes en dés, les tomates et 1,5 l d'eau. 20 min de cuisson, puis les haricots et les pâtes 10 min. Fromage râpé au moment de servir. Double les quantités : ça fait le déjeuner du lendemain |
+| **Poisson en papillote, pommes de terre et courgettes** | 4 filets de cabillaud ou de saumon, 600 g de pommes de terre grenaille, 2 courgettes, citron, huile d'olive, thym | Pommes de terre coupées en deux au four (200 °C) 10 min. Ajouter les courgettes en rondelles et les filets en papillote avec citron, huile et thym, 15 min de plus |
+| **Poulet aux poivrons, tomates et olives, avec du boulgour** | 4 blancs ou hauts de cuisse de poulet, 3 poivrons, 1 oignon, 1 boîte de tomates, olives, 250 g de boulgour | Dorer le poulet en morceaux, ajouter oignon et poivrons, puis les tomates et les olives, 20 min à couvert. Cuire le boulgour à côté (10 min) |
+
+[Damien : tes 3 recettes à toi viendront ici, avec une photo. Ce sont celles que les lecteurs retiendront le plus.]
 
 ---
 
