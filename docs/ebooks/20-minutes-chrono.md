@@ -352,7 +352,6 @@ Simples, rapides, complètes, à l'inspiration méditerranéenne. Quantités pou
 | **Poisson en papillote, pommes de terre et courgettes** | 4 filets de cabillaud ou de saumon, 600 g de pommes de terre grenaille, 2 courgettes, citron, huile d'olive, thym | Pommes de terre coupées en deux au four (200 °C) 10 min. Ajouter les courgettes en rondelles et les filets en papillote avec citron, huile et thym, 15 min de plus |
 | **Poulet aux poivrons, tomates et olives, avec du boulgour** | 4 blancs ou hauts de cuisse de poulet, 3 poivrons, 1 oignon, 1 boîte de tomates, olives, 250 g de boulgour | Dorer le poulet en morceaux, ajouter oignon et poivrons, puis les tomates et les olives, 20 min à couvert. Cuire le boulgour à côté (10 min) |
 
-[Damien : tes 3 recettes à toi viendront ici, avec une photo. Ce sont celles que les lecteurs retiendront le plus.]
 
 ---
 
