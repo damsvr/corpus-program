@@ -29,6 +29,8 @@ Chaque inscrit garde sa **provenance** (Instagram, TikTok…). Tu la vois dans `
 
 > Landing réservée : sans `?src=ig` / `?src=tt` (ou variantes `ig-story`, `tt-dm`…) ni navigateur intégré d'Instagram/TikTok, l'adresse `/` mène à la page de connexion. Un visiteur reconnu garde l'accès à la landing 30 jours. **Mets toujours `?src=ig` ou `?src=tt` dans tes liens.**
 
+**Lien de partage** (WhatsApp, Messenger, e-mail, amis, box) : `https://www.dscoachonline.com/partage`. Il ouvre la landing à tout le monde et compte les inscrits en « partage ».
+
 `<ton-site>` est l'adresse Render pour l'instant. Un nom de domaine (environ 10 à 15 €/an) fait plus pro : branche-le dans Render (Settings → Custom Domains) et mets à jour `APP_URL`.
 
 ### Bio Instagram et TikTok (150 caractères)

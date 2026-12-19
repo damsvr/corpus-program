@@ -10,7 +10,8 @@ import { normalizeSource } from "@/lib/billing";
  */
 export const SOCIAL_COOKIE = "cp_social";
 export const SOCIAL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
-const SOCIAL = new Set(["instagram", "tiktok"]);
+// « partage » : lien de partage du coach (www…/partage → /?src=partage), ouvert à tous.
+const SOCIAL = new Set(["instagram", "tiktok", "partage"]);
 
 export function socialFromSrc(src: string | null | undefined): string | null {
   const s = normalizeSource(src);

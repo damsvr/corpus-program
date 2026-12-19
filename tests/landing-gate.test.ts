@@ -14,6 +14,9 @@ describe("landingSource", () => {
     expect(socialFromReferer("https://notinstagram.com/")).toBeNull();
     expect(socialFromReferer("pas une url")).toBeNull();
   });
+  it("ouvre la landing au lien de partage", () => {
+    expect(landingSource({ src: "partage" })).toBe("partage");
+  });
   it("garde l'accès grâce au cookie", () => {
     expect(landingSource({ cookie: "instagram" })).toBe("instagram");
   });
