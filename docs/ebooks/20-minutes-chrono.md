@@ -215,17 +215,17 @@ Mêmes séances, exercices un cran plus exigeants.
 > ★ **Si une répétition se dégrade, reviens à la version du bloc 1 : aucune honte.** La qualité du mouvement passe avant le nombre.
 
 **Séance A — Charge** : EMOM 12 minutes, 4 tours de :
-- minute 1 : **fentes avant alternées** avec la charge (répétitions par jambe)
-- minute 2 : **soulevé de terre roumain** lourd (prends plus lourd qu'au bloc 1 si tu peux)
-- minute 3 : **pike shoulder taps**, pieds surélevés sur une marche ou une chaise basse si c'est devenu facile
+- minute 1 : **bulgarian split squat** : le pied arrière posé sur une chaise ou un banc, la charge en goblet ou un haltère dans chaque main (répétitions par jambe)
+- minute 2 : **rowing penché** à deux mains : buste incliné vers l'avant, dos plat, tirer la kettlebell ou les haltères vers le nombril
+- minute 3 : **push-ups** : au sol ; mains sur une chaise si tu n'arrives pas encore au nombre de répétitions
 
-| Semaine | Fentes avant (par jambe) | Soulevé roumain | Pike shoulder taps |
+| Semaine | Bulgarian split squat (par jambe) | Rowing penché | Push-ups |
 |---|---|---|---|
-| 7 | 6 | 8 | 12 |
-| 8 | 7 | 9 | 14 |
-| 9 | 8 | 10 | 16 |
-| 10 | 8 (ou + lourd) | 12 | 18 |
-| 11 | 10 | 12 (ou + lourd) | 20 |
+| 7 | 6 | 8 | 6 |
+| 8 | 7 | 9 | 7 |
+| 9 | 8 | 10 | 8 |
+| 10 | 8 (ou + lourd) | 12 | 10 |
+| 11 | 10 | 12 (ou + lourd) | 12 |
 | 12 *(allégée)* | EMOM 9 min, reps de la semaine 7 | | |
 
 > ★ **Bloc 2, séance A : monte la charge.** Quand tu atteins le haut de la fourchette de répétitions proprement, prends plus lourd la semaine suivante.

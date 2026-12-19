@@ -72,6 +72,11 @@ tr:nth-child(even) td{background:var(--soft)}
 td em{color:var(--muted)}
 .box{display:inline-block;width:4.5mm;height:4.5mm;border:.5mm solid var(--hot);border-radius:1mm;vertical-align:middle}
 .veg{display:inline-block;font-size:7pt;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#1f7a4f;background:#e3f3ea;border-radius:1mm;padding:.2mm 1.5mm;margin-right:1mm;vertical-align:middle}
+h3.bloc{display:flex;flex-direction:column;gap:1mm;margin:8mm 0 5mm;padding:5mm 6mm;border-radius:4mm;background:var(--anth);color:#fff;position:relative;overflow:hidden;break-after:avoid}
+h3.bloc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.6mm;background:linear-gradient(90deg,var(--from),var(--to))}
+h3.bloc .bloc-tag{font-size:20pt;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:#ff9a2e}
+h3.bloc .bloc-sub{font-size:13pt;font-weight:600;color:#f4f2ef}
+h3.bloc.new-page{break-before:page;margin-top:0}
 .toc ol{list-style:none;padding:0;margin:6mm 0 0;height:226mm;display:flex;flex-direction:column;justify-content:space-between;counter-reset:t}
 .toc li{counter-increment:t;display:flex;align-items:center;gap:6mm;font-size:15pt;font-weight:600;padding-bottom:3mm;border-bottom:.3mm solid var(--line);margin:0}
 .toc li::before{content:counter(t,decimal-leading-zero);font-weight:800;font-size:20pt;color:#ff7a2f;min-width:14mm}
@@ -125,6 +130,17 @@ for bq in soup.find_all("blockquote"):
         for t in first.find_all(string=True):
             if "★" in t:
                 t.replace_with(t.replace("★", "", 1).lstrip()); break
+for h3 in soup.find_all("h3"):
+    t = h3.get_text(strip=True)
+    if t.startswith("Bloc "):
+        h3["class"] = ["bloc"] + (["new-page"] if t.startswith("Bloc 2") else [])
+        m = t.split(":", 1)
+        h3.clear()
+        tag = soup.new_tag("span", attrs={"class": "bloc-tag"}); tag.string = m[0].strip()
+        h3.append(tag)
+        if len(m) > 1:
+            sub = soup.new_tag("span", attrs={"class": "bloc-sub"}); sub.string = m[1].strip()
+            h3.append(sub)
 # Séances : titre + parties dans des cadres ombrés
 LABELS = ("Préparation", "Travail", "Retour au calme")
 def nxt(el):
