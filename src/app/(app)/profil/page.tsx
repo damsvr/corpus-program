@@ -68,6 +68,9 @@ export default async function ProfilPage() {
     ? (await db.week.findMany({ where: { program: { userId: user.id } }, select: { blocNumero: true }, distinct: ["blocNumero"] })).map((w) => w.blocNumero)
     : [];
   const cycles = [...new Set([...cycleNumbers, ...cycleStarts.keys(), Math.max(0, ...cycleNumbers, ...cycleStarts.keys()) + 1])].sort((a, b) => b - a);
+  const [ebookLeads, ebookOptIns] = isCoach
+    ? await Promise.all([db.ebookLead.count(), db.ebookLead.count({ where: { marketingOptIn: true } })])
+    : [0, 0];
   const [signupCount, recentSignups] = isCoach
     ? await Promise.all([
         db.user.count({ where: { role: "ATHLETE" } }),
@@ -311,6 +314,23 @@ export default async function ProfilPage() {
             >
               Exporter tous les inscrits (CSV)
             </a>
+            <div className="rounded-2xl border border-line p-4 text-sm">
+              <p>
+                <span className="text-2xl font-extrabold">{ebookLeads}</span>{" "}
+                <span className="text-muted">
+                  contact{ebookLeads > 1 ? "s" : ""} ebook ({ebookOptIns} d&apos;accord pour être recontacté{ebookOptIns > 1 ? "s" : ""})
+                </span>
+              </p>
+              <p className="mt-1 text-xs text-muted">Page à partager : www.dscoachonline.com/ebook?src=ig</p>
+              {/* Téléchargement d'un fichier (route API), pas une page : un simple lien. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a
+                href="/api/ebook/contacts"
+                className="mt-3 block rounded-full border border-line px-5 py-3 text-center text-xs font-bold uppercase tracking-[0.14em]"
+              >
+                Exporter les contacts ebook (CSV)
+              </a>
+            </div>
             {signupWebhookConfigured() && (
               <SaveForm action={testSignupSheet} label="Envoyer une ligne de test">
                 <p className="text-xs text-muted">Ajoute une ligne « TEST » à la feuille et t&apos;envoie l&apos;e-mail, pour vérifier.</p>
