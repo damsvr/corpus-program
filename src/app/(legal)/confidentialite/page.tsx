@@ -19,6 +19,7 @@ export default function Confidentialite() {
           programmation, avec ton consentement, retirable en effaçant ces champs.
         </li>
         <li>Paiement : géré par Stripe. Nous ne voyons jamais ton numéro de carte.</li>
+        <li>Ebook gratuit : prénom, e-mail, provenance et accord éventuel pour recevoir conseils et offres.</li>
       </ul>
 
       <h2>Pourquoi</h2>

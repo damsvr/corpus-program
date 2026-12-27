@@ -302,3 +302,21 @@ model PrHistory {
 
   @@index([userId, field, at])
 }
+
+// Contacts qui ont demandé un ebook gratuit (page /ebook). Le PDF n'est servi
+// qu'avec l'id de la demande (/api/ebook/[id]), pas en accès public.
+model EbookLead {
+  id             String    @id @default(cuid())
+  ebook          String // ex. « 20-minutes-chrono »
+  name           String
+  email          String
+  // D'où vient le contact (?src=ig, tt, partage…), cf. normalizeSource.
+  source         String?
+  // Accord (décoché par défaut) pour recevoir conseils et offres du coach.
+  marketingOptIn Boolean   @default(false)
+  downloads      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([ebook, email])
+}

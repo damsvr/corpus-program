@@ -46,4 +46,5 @@ Dashboard Render → service `corpus-program` → Environment :
 ## Bon à savoir
 - **Plan Render free** : le service se met en veille, et le premier visiteur attend environ 30 s. Stripe relance un webhook qui échoue, donc rien n'est perdu, mais pour des clients payants **passe au plan Starter (environ 7 $/mois) avant le 4 janvier**.
 - **Codes promo** : ils sont activés dans Checkout. Tu peux créer un coupon dans Stripe (ex. un mois offert pour un partenaire TyRun).
+- **Code EBOOK50 (offre des lecteurs de l'ebook « 20 minutes chrono »)** : Stripe → Catalogue de produits → **Coupons** → Créer un coupon : **50 %**, durée **« Une fois »** (seul le 1er mois est réduit). Puis, dans ce coupon, **Ajouter un code promotionnel** : `EBOOK50`. À créer en mode test, puis à nouveau en mode live. L'abonné le saisit sur la page de paiement Stripe (« Ajouter un code promotionnel »).
 - **Places fondateur** : le compteur s'appuie sur les abonnés en cours au prix fondateur. Après le 31 janvier ou à 30 places, les nouveaux abonnés paient 49 €, et les fondateurs gardent 39 €.
