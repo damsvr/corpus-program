@@ -13,7 +13,7 @@ function crossfitWeek() {
     blocs: [
       { nom: "ÉCHAUFFEMENT DYNAMIQUE", duree_min: 10, exercices: [ex("Corde à sauter")] },
       {
-        nom: "WOD — TEST",
+        nom: "WOD",
         type: "wod",
         format_entete: "AMRAP 12' — score = rounds + reps",
         duree_min: 12,
@@ -203,6 +203,18 @@ describe("validateImport — avertissements", () => {
     const r = validateImport(w);
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.warnings.join(" ")).toContain("300");
+  });
+
+  it("retire le nom d'un WOD qui n'est pas un benchmark, et le dit", () => {
+    const w = crossfitWeek();
+    w.seances[0].blocs[1].nom = "WOD — CORPUS 130618";
+    w.seances[1].blocs[1].nom = "WOD — FIGHT GONE BAD ADAPTÉ";
+    const r = validateImport(w);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.data.seances.map((s) => s.blocs[1].nom).slice(0, 2)).toEqual(["WOD", "WOD — FIGHT GONE BAD (VARIANTE)"]);
+      expect(r.warnings.join(" ")).toContain("2 nom(s) de WOD");
+    }
   });
 
   it("signale de l'haltérophilie à la barre en Hybrid mais pas en haltère", () => {

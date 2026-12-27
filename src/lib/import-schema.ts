@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isInformationalBloc } from "@/lib/format";
 import { hasPrLift } from "@/lib/load-calc";
+import { wodName } from "@/lib/wod-name";
 
 /**
  * Validation stricte du JSON produit par les agents (docs/agents/01-schema-sortie-commun.md).
@@ -270,6 +271,15 @@ export function validateImport(input: unknown): ImportResult {
       );
     }
   }
+
+  // Seuls les benchmarks gardent un nom : un nom inventé ou repris d'une source est retiré.
+  let renamed = 0;
+  for (const b of seances.flatMap((s) => s.blocs).filter((b) => b.type === "wod")) {
+    const nom = wodName(b.nom);
+    if (nom !== b.nom) renamed++;
+    b.nom = nom;
+  }
+  if (renamed) warnings.push(`${renamed} nom(s) de WOD retiré(s) : seuls les benchmarks et leurs variantes gardent un nom`);
 
   return errors.length ? { ok: false, errors, warnings } : { ok: true, data, warnings };
 }
